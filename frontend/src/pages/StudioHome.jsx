@@ -23,7 +23,7 @@ export default function StudioHome() {
   }
   return (
     <>
-      <Hero onSelect={setSelected} />
+      <Hero selected={selected} onSelect={setSelected} />
       <div className="workspace-grid">
         <div className="stack">
           <Notice>{error}</Notice>

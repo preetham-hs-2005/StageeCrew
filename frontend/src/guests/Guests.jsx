@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { lazy, Suspense, useState } from "react";
 import { Copy, Mail, RefreshCw, Send, Ticket, Users } from "lucide-react";
 import { api, eventDate, inviteUrl } from "../api";
 import { CardTitle, Notice, Primary } from "../ui/Common";
+const SpatialChart = lazy(() => import("../ui/SpatialChart"));
 
 export default function Guests({ event, rows, refresh, replan, busy }) {
   const [list, setList] = useState(""),
@@ -83,6 +84,18 @@ export default function Guests({ event, rows, refresh, replan, busy }) {
           aside={<span className="counter">{rows.length}</span>}
         />
         <div className="pad">
+          {rows.length > 0 && (
+            <Suspense fallback={null}>
+              <SpatialChart
+                items={Object.entries(counts).map(([item, amount]) => ({
+                  item,
+                  amount,
+                }))}
+                format={(n) => String(n) + " guests"}
+                label="Live guest response distribution"
+              />
+            </Suspense>
+          )}
           <div className="metrics guest-counts">
             {Object.entries(counts).map(([key, num]) => (
               <div key={key}>

@@ -85,7 +85,12 @@ export default function EventStudio({ id, guestsOpen }) {
     active = running ? job.role : null;
   return (
     <>
-      <Hero event={event} active={active} onSelect={setSelected} />
+      <Hero
+        event={event}
+        active={active}
+        selected={selected}
+        onSelect={setSelected}
+      />
       <div className="view-switch">
         <button
           className={!guestsOpen ? "active" : ""}

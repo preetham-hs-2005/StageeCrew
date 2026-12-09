@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   CalendarDays,
   Wallet,
@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { CardTitle } from "../ui/Common";
 import { money } from "../api";
+const SpatialChart = lazy(() => import("../ui/SpatialChart"));
 export function PlanView({ result, brief, job }) {
   const [section, setSection] = useState("Schedule");
   const plan = result.plan,
@@ -59,6 +60,20 @@ export function PlanView({ result, brief, job }) {
         )}
         {section === "Budget" && (
           <>
+            <Suspense
+              fallback={
+                <div className="chart-loading">Opening budget model…</div>
+              }
+            >
+              <SpatialChart
+                items={[
+                  ...t.items.map((x) => ({ item: x.item, amount: x.amount })),
+                  ...(t.remaining > 0
+                    ? [{ item: "Unallocated", amount: t.remaining }]
+                    : []),
+                ]}
+              />
+            </Suspense>
             <div className="metrics">
               <div>
                 <small>Total budget</small>

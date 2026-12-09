@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { CalendarDays, Check, MapPin, Ticket } from "lucide-react";
 import { api, eventDate } from "../api";
 import { Brand, Notice } from "../ui/Common";
+import { tilt, resetTilt } from "../ui/tilt";
 
 export default function Rsvp({ id }) {
   const token = location.hash.slice(1),
@@ -25,9 +26,34 @@ export default function Rsvp({ id }) {
     load();
   }, [id, token]);
   return (
-    <main className="rsvp-page">
+    <main
+      className={
+        "rsvp-page reply-" +
+        (invite?.reply === "Going"
+          ? "going"
+          : invite?.reply === "Maybe"
+            ? "maybe"
+            : "waiting")
+      }
+    >
+      <div className="rsvp-orbits" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      {invite?.reply === "Going" && (
+        <div className="confetti" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => (
+            <i key={i} style={{ "--i": i }} />
+          ))}
+        </div>
+      )}
       <Brand />
-      <section className="ticket">
+      <section
+        className="ticket dimensional"
+        onPointerMove={tilt}
+        onPointerLeave={resetTilt}
+      >
         <div className="ticket-top">
           <Ticket size={28} />
           <span>PERSONAL INVITATION</span>

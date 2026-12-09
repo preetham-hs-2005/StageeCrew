@@ -4,6 +4,8 @@ StageeCrew is an AI event production studio. An organizer opens the site, answer
 
 **[Open the deployed studio](https://stageecrew.web.app)**
 
+The stage can be orbited by dragging, viewed from three camera presets, and lit in Ember, Ultraviolet or Aurora. Select a crew sculpture to spotlight an agent. The budget and guest dashboard include rotatable 3D allocation charts with selectable categories. Event cards and the guest invitation respond to pointer movement. A saved Going reply triggers a confetti animation. Motion controls and the device’s reduced-motion preference govern the animated stage.
+
 ## Try the judge’s flow
 
 1. Create a workshop for 60 guests with a ₹15,000 budget. Give it a name, date and venue.

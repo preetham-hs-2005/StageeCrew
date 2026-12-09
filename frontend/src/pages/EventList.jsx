@@ -9,8 +9,11 @@ import {
 import { api, eventDate, money } from "../api";
 import { CardTitle, Notice } from "../ui/Common";
 import { navigate } from "../navigation";
+import { Hero } from "../ui/Hero";
+import { tilt, resetTilt } from "../ui/tilt";
 export default function EventList() {
   const [events, setEvents] = useState(null),
+    [selected, setSelected] = useState(null),
     [error, setError] = useState("");
   useEffect(() => {
     let live = true;
@@ -23,6 +26,7 @@ export default function EventList() {
   }, []);
   return (
     <>
+      <Hero selected={selected} onSelect={setSelected} />
       <div className="page-intro">
         <div className="eyebrow">WORKSPACE</div>
         <h1>My events</h1>
@@ -45,7 +49,13 @@ export default function EventList() {
         ) : events?.length ? (
           <div className="library">
             {events.map((e) => (
-              <button key={e.id} onClick={() => navigate("/events/" + e.id)}>
+              <button
+                className="dimensional event-pass"
+                onPointerMove={tilt}
+                onPointerLeave={resetTilt}
+                key={e.id}
+                onClick={() => navigate("/events/" + e.id)}
+              >
                 <span className="library-icon">
                   <Ticket />
                 </span>
