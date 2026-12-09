@@ -1,0 +1,166 @@
+import { useState } from "react";
+import {
+  CalendarDays,
+  Wallet,
+  ClipboardList,
+  ScanEye,
+  Ticket,
+  Check,
+} from "lucide-react";
+import { CardTitle } from "../ui/Common";
+import { money } from "../api";
+export function PlanView({ result, brief, job }) {
+  const [section, setSection] = useState("Schedule");
+  const plan = result.plan,
+    t = result.totals;
+  return (
+    <section className="card plan">
+      <CardTitle
+        icon={Ticket}
+        title="Production plan"
+        aside={<span className="tag">{result.headcount} guests</span>}
+      />
+      <p className="summary">{plan.summary}</p>
+      <div className="tabs">
+        {[
+          ["Schedule", CalendarDays],
+          ["Budget", Wallet],
+          ["Checklist", ClipboardList],
+          ["Review", ScanEye],
+        ].map(([s, Icon]) => (
+          <button
+            key={s}
+            aria-pressed={section === s}
+            className={section === s ? "current" : ""}
+            onClick={() => setSection(s)}
+          >
+            <Icon size={15} />
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className="plan-body">
+        {section === "Schedule" && (
+          <div className="timeline">
+            {plan.schedule.map((s, i) => (
+              <div key={i}>
+                <time>
+                  {s.start}
+                  <small>{s.end}</small>
+                </time>
+                <i />
+                <section>
+                  <strong>{s.activity}</strong>
+                  <small>{s.owner}</small>
+                </section>
+              </div>
+            ))}
+          </div>
+        )}
+        {section === "Budget" && (
+          <>
+            <div className="metrics">
+              <div>
+                <small>Total budget</small>
+                <strong>{money(brief.budget)}</strong>
+              </div>
+              <div>
+                <small>Essential costs</small>
+                <strong>{money(t.essential)}</strong>
+              </div>
+              <div>
+                <small>After essentials</small>
+                <strong>{money(t.after_essentials)}</strong>
+              </div>
+            </div>
+            <div className="budget-list">
+              {t.items.map((x, i) => (
+                <div key={i}>
+                  <section>
+                    <strong>{x.item}</strong>
+                    <small>
+                      {x.quantity} × {money(x.unit_price)} · {x.basis}
+                      {x.essential ? " · Essential" : ""}
+                    </small>
+                  </section>
+                  <b>{money(x.amount)}</b>
+                </div>
+              ))}
+            </div>
+            <div className="balance">
+              <span>Remaining after all costs</span>
+              <strong>{money(t.remaining)}</strong>
+            </div>
+          </>
+        )}
+        {section === "Checklist" && (
+          <ul className="tasks">
+            {plan.checklist.map((s, i) => (
+              <li key={i}>
+                <ClipboardList size={17} />
+                <div>
+                  <strong>{s.action}</strong>
+                  <small>
+                    {s.owner} · {s.when}
+                  </small>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {section === "Review" && (
+          <>
+            <h3>Devil’s Advocate</h3>
+            <p>{result.review}</p>
+            {!!result.initial_findings?.length && (
+              <details>
+                <summary>Why the first draft was sent back</summary>
+                <ul>
+                  {result.initial_findings.map((finding) => (
+                    <li key={finding}>{finding}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {result.issues.length ? (
+              <>
+                <h4>Open findings</h4>
+                <ul>
+                  {result.issues.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="passed">
+                <Check size={16} /> Review checks passed
+              </p>
+            )}
+            {plan.assumptions.length > 0 && (
+              <>
+                <h4>Assumptions to confirm</h4>
+                <ul>
+                  {plan.assumptions.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {job?.kind === "plan" && (
+              <details>
+                <summary>Agent activity</summary>
+                {job.trace.map((s, i) => (
+                  <p key={i}>
+                    <strong>{s.message}</strong>
+                    <br />
+                    {s.detail}
+                  </p>
+                ))}
+              </details>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
