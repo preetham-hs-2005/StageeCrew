@@ -90,7 +90,7 @@ npm --prefix frontend audit --audit-level=high
 
 The smoke test creates QA Auth accounts and Firestore records. Generated QA credentials stay in process memory and are never written to the repo. Email sending happens only when --send-test-to is explicitly supplied.
 
-Run the UI accessibility scan in a Playwright CLI session. Initialize it on the public page before signing in. It then scans the current screen without reloading an active memory-only session.
+Run the UI accessibility scan in a Playwright CLI session. It initializes axe on the current origin and scans the current screen. Firebase restores the persistent account session after the scanner’s initial reload.
 
 ```powershell
 npx --package @playwright/cli playwright-cli -s=review open https://stagecrew.tech --browser=chrome
@@ -103,4 +103,6 @@ Navigate through the app, sign in and run the scan on the screens under review. 
 
 The API allows up to 50 planning runs and 1,000 invitation attempts per account per UTC day. Hosting API requests are short-lived. Long agent work runs in the private function. The function deployment bounds the number of instances.
 
-Memory-only authentication intentionally requires sign-in after refresh. Clearing or changing a browser does not delete account-owned Firestore data. Older anonymous-owned events require a verified ownership migration before they can appear under a registered account.
+Firebase sign-in persists after refresh and browser reopening on the same browser profile and origin. IndexedDB is preferred, with SDK-managed localStorage as a fallback. Sign-out, account/session invalidation, private browsing or cleared/disabled storage can require sign-in again. Event data remains in Firestore and is never stored in a client event cache. Older anonymous-owned events require a verified ownership migration before they can appear under a registered account.
+
+The review workflow permits three revisions and four independent reviews. Every finding is retained and explicitly verified. Items needing host information or still unresolved at the limit remain visible with reasons. Existing saved plans keep their original review history; newly generated plans use the expanded review workflow.

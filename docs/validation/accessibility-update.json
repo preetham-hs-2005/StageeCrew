@@ -1,0 +1,39 @@
+{
+  "release": "Persistent authentication and per-finding review",
+  "reports": [
+    {
+      "screen": "register",
+      "origin": "https://stagecrew.tech",
+      "checkedAt": "2026-12-09T07:06:32.496Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "passedRules": 20,
+      "violations": [],
+      "needsManualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ]
+    },
+    {
+      "screen": "plan-review",
+      "origin": "https://stagecrew.tech",
+      "checkedAt": "2026-12-09T07:07:11.297Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "passedRules": 20,
+      "violations": [],
+      "needsManualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ]
+    }
+  ]
+}

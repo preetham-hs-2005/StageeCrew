@@ -57,6 +57,17 @@ class Task(BaseModel):
     when: Short
 
 
+class FeedbackResponse(BaseModel):
+    finding_id: Short
+    action: str = Field(min_length=1, max_length=800)
+
+
+class FindingReview(BaseModel):
+    finding_id: Short
+    status: Literal["resolved", "open", "needs_input"]
+    reason: str = Field(min_length=1, max_length=800)
+
+
 class Plan(BaseModel):
     summary: str = Field(max_length=800)
     guest_arrival: Clock | None = Field(
@@ -67,8 +78,10 @@ class Plan(BaseModel):
     expenses: list[Expense] = Field(min_length=1, max_length=30)
     checklist: list[Task] = Field(min_length=1, max_length=30)
     assumptions: list[str] = Field(max_length=12)
+    feedback_responses: list[FeedbackResponse] = Field(default_factory=list, max_length=256)
 
 
 class Review(BaseModel):
     issues: list[str] = Field(max_length=10)
     summary: str = Field(max_length=650)
+    finding_reviews: list[FindingReview] = Field(default_factory=list, max_length=256)

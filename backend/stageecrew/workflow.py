@@ -9,9 +9,11 @@ from google.cloud import firestore
 
 from . import agents
 from .budget import evaluate
+from .feedback import reconcile
 from .store import db, event_ref, job_ref
 
 logger = logging.getLogger(__name__)
+MAX_REVISIONS = 3
 
 
 def now():
@@ -75,7 +77,9 @@ async def run_work(ref, job):
     )
     plan = await agents.draft(context)
     initial_findings = []
-    for attempt in range(2):
+    findings = []
+    review_history = []
+    for attempt in range(MAX_REVISIONS + 1):
         totals, checks = evaluate(plan, context["brief"]["budget"])
         stage("workhorse", "Revised draft ready" if attempt else "First draft ready", plan.summary)
         stage(
@@ -89,22 +93,53 @@ async def run_work(ref, job):
                 "draft": plan.model_dump(),
                 "budget_totals": totals,
                 "computed_findings": checks,
+                "review_findings": findings,
             }
         )
-        issues = list(dict.fromkeys(checks + audit.issues))
-        if not issues or attempt == 1:
+        findings = reconcile(findings, audit, checks, plan, attempt + 1)
+        unresolved = [finding for finding in findings if finding["status"] != "resolved"]
+        issues = [finding["issue"] for finding in unresolved]
+        review_history.append(
+            {"round": attempt + 1, "summary": audit.summary, "findings": findings}
+        )
+        if not attempt:
+            initial_findings = issues
+        if not issues:
+            stop_reason = "passed"
             break
-        initial_findings = issues
+        if all(finding["status"] == "needs_input" for finding in unresolved):
+            stop_reason = "needs_input"
+            break
+        if attempt == MAX_REVISIONS:
+            stop_reason = "revision_limit"
+            break
         stage("reviewer", "Returned draft for revision", "\n".join(issues))
-        stage("workhorse", "Revising the flagged items", "\n".join(issues))
-        plan = await agents.draft({**context, "first_draft": plan.model_dump(), "fix": issues})
-    stage("reviewer", "Review complete", audit.summary)
+        stage("workhorse", f"Revision {attempt + 1}: addressing every finding", "\n".join(issues))
+        plan = await agents.draft(
+            {
+                **context,
+                "first_draft": plan.model_dump(),
+                "fix": issues,
+                "review_findings": findings,
+            }
+        )
+    stage(
+        "reviewer",
+        "All findings verified"
+        if not issues
+        else "Review finished with findings needing attention",
+        audit.summary,
+    )
     outcome = {
         "plan": plan.model_dump(),
         "totals": totals,
         "issues": issues,
         "review": audit.summary,
         "initial_findings": initial_findings,
+        "feedback": findings,
+        "review_history": review_history,
+        "revision_count": attempt,
+        "stop_reason": stop_reason,
         "headcount": context["headcount"],
         "run_id": ref.id,
     }

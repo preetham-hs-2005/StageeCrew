@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-09",
+  "origin": "https://stagecrew.tech",
+  "revision_count": 1,
+  "stop_reason": "passed",
+  "feedback": [
+    {
+      "action": "Added a 15-minute 'Wrap-up and feedback collection' slot to the schedule at 14:30.",
+      "raised_round": 1,
+      "issue": "The workshop ends at 15:00, but the draft summary fails to account for a session wrap-up or feedback period before the venue release, which is standard for design workshops.",
+      "reason": "The draft now includes a 15-minute 'Wrap-up and feedback collection' slot from 14:30 to 14:45.",
+      "status": "resolved",
+      "id": "F1",
+      "reviewed_round": 2
+    },
+    {
+      "action": "Added a 15-minute 'Venue cleanup and formal handover to facility management' slot at 14:45 and included a corresponding checklist item for the handover inspection.",
+      "raised_round": 1,
+      "issue": "The venue rental is 09:00-15:00, but the schedule leaves the venue empty or unmanaged from 15:00 onwards without a defined cleanup/handover process.",
+      "reason": "The draft now includes a 15-minute 'Venue cleanup and formal handover' slot from 14:45 to 15:00, with a corresponding checklist action for the inspection.",
+      "status": "resolved",
+      "id": "F2",
+      "reviewed_round": 2
+    }
+  ],
+  "review_history": [
+    {
+      "round": 1,
+      "summary": "The draft covers essential components for the Campus design workshop. Headcount and budget constraints are respected. The schedule is logical, though the post-workshop transition requires clarification.",
+      "findings": [
+        {
+          "action": "",
+          "raised_round": 1,
+          "issue": "The workshop ends at 15:00, but the draft summary fails to account for a session wrap-up or feedback period before the venue release, which is standard for design workshops.",
+          "reason": "New finding awaiting a revision and independent verification.",
+          "status": "open",
+          "id": "F1"
+        },
+        {
+          "action": "",
+          "raised_round": 1,
+          "issue": "The venue rental is 09:00-15:00, but the schedule leaves the venue empty or unmanaged from 15:00 onwards without a defined cleanup/handover process.",
+          "reason": "New finding awaiting a revision and independent verification.",
+          "status": "open",
+          "id": "F2"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "summary": "All identified issues regarding the schedule, feedback loop, and venue handover have been addressed in the current draft. The schedule now accounts for a wrap-up/feedback period and a formal handover/cleanup process within the booked venue hours.",
+      "findings": [
+        {
+          "action": "Added a 15-minute 'Wrap-up and feedback collection' slot to the schedule at 14:30.",
+          "reviewed_round": 2,
+          "issue": "The workshop ends at 15:00, but the draft summary fails to account for a session wrap-up or feedback period before the venue release, which is standard for design workshops.",
+          "reason": "The draft now includes a 15-minute 'Wrap-up and feedback collection' slot from 14:30 to 14:45.",
+          "status": "resolved",
+          "id": "F1",
+          "raised_round": 1
+        },
+        {
+          "action": "Added a 15-minute 'Venue cleanup and formal handover to facility management' slot at 14:45 and included a corresponding checklist item for the handover inspection.",
+          "reviewed_round": 2,
+          "issue": "The venue rental is 09:00-15:00, but the schedule leaves the venue empty or unmanaged from 15:00 onwards without a defined cleanup/handover process.",
+          "reason": "The draft now includes a 15-minute 'Venue cleanup and formal handover' slot from 14:45 to 15:00, with a corresponding checklist action for the inspection.",
+          "status": "resolved",
+          "id": "F2",
+          "raised_round": 1
+        }
+      ]
+    }
+  ]
+}

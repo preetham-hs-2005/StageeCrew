@@ -1948,3 +1948,27 @@ textarea {
 .rsvp-options button {
   border-color: #8e799e;
 }
+.feedback-record {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid #c9bfdf;
+  border-radius: 16px;
+  background: #f7f5fd;
+}
+.feedback-record > ol {
+  padding-left: 24px;
+}
+.feedback-record > ol > li {
+  padding: 14px 0;
+  border-bottom: 1px solid #d9d1e8;
+}
+.feedback-record p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.feedback-status {
+  display: block;
+  color: #352685;
+  font-weight: 700;
+  margin-top: 8px;
+}

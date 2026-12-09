@@ -1,7 +1,8 @@
 import { initializeApp } from "@firebase/app";
 import {
   initializeAuth,
-  inMemoryPersistence,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -13,7 +14,7 @@ import { useEffect, useState } from "react";
 import config from "./firebase-config.json";
 
 export const auth = initializeAuth(initializeApp(config), {
-  persistence: inMemoryPersistence,
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence],
 });
 export function useAccount() {
   const [state, setState] = useState({ user: auth.currentUser, ready: false });

@@ -223,8 +223,8 @@ export default function AuthPage({ mode = "login", returnTo }) {
           </button>
         </div>
         <p className="auth-note">
-          Your event data is saved in Firestore. Sign-in lasts until this page
-          is refreshed or closed.
+          Stay signed in on this device until you sign out. Your events and
+          guest lists are saved in Firestore.
         </p>
       </div>
     </section>

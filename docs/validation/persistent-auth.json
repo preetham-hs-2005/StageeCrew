@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-09",
+  "origin": "https://stagecrew.tech",
+  "refreshRetainsSignIn": true,
+  "firestoreEventsRestored": true,
+  "eventCount": 1,
+  "storage": {
+    "localStorageKeys": [],
+    "sessionStorageKeys": [],
+    "indexedDBNames": [
+      "firebase-heartbeat-database",
+      "firebaseLocalStorageDb"
+    ]
+  },
+  "browserRestartRetainsSignIn": true,
+  "signOutClearsPersistentSession": true
+}

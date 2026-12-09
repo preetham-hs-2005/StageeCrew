@@ -16,7 +16,7 @@ StageCrew addresses **The Agent Trio — AI Event Planner**. The organizer suppl
 | Workhorse | Produce the plan and revise it when review finds a problem. | Schedule, itemized costs, owners and deadlines. |
 | Devil’s Advocate | Compare the draft with the brief, answers and independent checks. | Findings, a request for revision and the final review. |
 
-Python independently checks budget arithmetic and overlapping programme slots. The reviewer can send the draft back for one revision and check it again. Findings that remain are visible to the organizer.
+Python independently checks budget arithmetic and overlapping programme slots. Every reviewer finding receives an ID and stays in a feedback record. Workhorse addresses every finding, and Devil’s Advocate explicitly verifies each fix against the next draft. The crew can make three revisions with four reviews. Findings needing organizer input or remaining at the limit stay visible with reasons.
 
 ## Accounts and cloud data
 
@@ -25,8 +25,8 @@ Organizers register and sign in with Firebase email/password authentication. The
 - Firebase Authentication manages credentials.
 - Firestore stores the user profile, event briefs, answers, planning jobs, results, guest lists, delivery states and RSVPs.
 - The API verifies the Firebase ID token and checks event ownership on every organizer request.
-- The browser keeps the active sign-in and rendered data in memory. Application records and sign-in tokens are never written by the app to localStorage or sessionStorage.
-- Refreshing or closing the page ends the sign-in. Signing in again restores the account’s Firestore events.
+- Firebase manages persistent authentication in IndexedDB, with localStorage as a fallback. Users stay signed in after refresh and browser reopening until sign-out or session invalidation. Passwords are not saved by application code.
+- Event records are fetched from Firestore through the API and rendered in memory. The app has no browser event database, offline Firestore cache or custom localStorage/sessionStorage event copies. API responses use private, no-store caching.
 - Guests use a personal invitation link to submit or change their RSVP without an account.
 
 ![Registration with Firebase Authentication](docs/screenshots/register.png)
@@ -74,7 +74,7 @@ Each guest has an independent delivery state and current reply. Duplicate import
 | Agent framework | Three Google ADK LlmAgent roles with Gemini on Vertex AI |
 | Backend | Python, Flask HTTP routes, Pydantic contracts |
 | Local server | Uvicorn with an ASGI wrapper around the same API |
-| Accounts | Firebase Authentication, email/password, memory-only persistence |
+| Accounts | Firebase Authentication, email/password, SDK-managed persistent sign-in |
 | Database | Cloud Firestore |
 | Hosting | Firebase Hosting with the custom domain stagecrew.tech |
 | Background work | A Firestore-triggered second-generation Python Cloud Function |
@@ -93,11 +93,12 @@ backend/
     jobs.py                  Run creation, concurrency guard and local dispatch
     workflow.py              Review/revision loop and persisted progress
     budget.py                Independent money and timing checks
+    feedback.py              Per-finding responses and independent verification
     guests.py                Guest import and private invitation lookup
     delivery.py              Email composition, send leasing and retries
     store.py                 Firebase Admin and Firestore references
 frontend/src/
-  auth.js                    Firebase Auth with in-memory persistence
+  auth.js                    Firebase Auth with persistent sign-in
   api.js                     Authenticated and guest API client
   pages/                     Registration, login, home, events and workspace
   planning/                  Intake, interview, schedule, budget and review
@@ -156,8 +157,8 @@ See [the validation record](docs/VALIDATION.md) for the checks actually run and 
 ## Current boundaries
 
 - Costs are planning estimates unless the organizer supplies a confirmed price. Vendor booking and payment are outside this application.
-- Agent review is bounded to one revision. Open issues remain visible.
+- Agent review allows up to three revisions. Every finding is explicitly rechecked and retained with its status, Workhorse response and reviewer reasoning. Open issues remain visible.
 - Times use the venue’s local day in 24-hour format.
-- Account sessions intentionally end on refresh. The event data remains in Firestore.
+- Firebase authentication persists on the same browser and origin. Sign out on a shared device. Private browsing, disabled browser storage, revoked sessions or cleared site data can require sign-in again. Event data remains in Firestore.
 - Earlier events owned by anonymous identities need an explicit ownership migration to appear under a registered account. They are never assigned to a different user automatically.
 - Email **Sent** means Resend accepted the message. Inbox placement and delivery receipts are separate from RSVP state.

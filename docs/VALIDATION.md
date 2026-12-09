@@ -6,7 +6,7 @@ Checks were run against the source and the deployed site on **9 December 2026**.
 
 | Check | Recorded result |
 | --- | --- |
-| pytest regression suite | 25 passed |
+| pytest regression suite | 28 passed |
 | Ruff lint | Passed |
 | Ruff format check | Passed |
 | Vite production build | Passed |
@@ -41,11 +41,21 @@ A separate opted-in send test was accepted by Resend using invites@stagecrew.tec
 
 ## Browser and account checks
 
-The deployed UI completed registration, rejected an incorrect password, required a fresh sign-in after reload and reopened the existing account’s event. The storage check returned empty localStorage and sessionStorage key lists.
+The initial deployed UI completed registration, rejected an incorrect password, and reopened the existing account’s event. That release used memory-only sign-in. Its original storage results in browser-checks.json remain historical evidence. The subsequent persistent-auth release is verified separately below; the Firebase SDK may now store authentication state in IndexedDB or its localStorage fallback. Event data remains in Firestore without a browser event cache.
 
 The browser also completed all plan views, guest import, a mobile RSVP and the host’s live confirmed total. The guest route worked without an organizer account.
 
 See [browser-checks.json](validation/browser-checks.json). This report contains results only and excludes QA passwords and invitation tokens.
+
+## Persistent sign-in and feedback follow-up
+
+The updated deployed release passed a real page reload and a full Chrome process close/reopen using the same browser profile. Both restored sign-in and the same Firestore event list without entering credentials again. Explicit sign-out followed by a protected-page reload showed the sign-in form and no event list. See [persistent-auth.json](validation/persistent-auth.json).
+
+The browser storage inventory contained only Firebase’s authentication and heartbeat IndexedDB databases. localStorage and sessionStorage were empty in this browser; Firebase may use localStorage for authentication on browsers where IndexedDB is unavailable. No application event database is initialized.
+
+The expanded live smoke test passed planning, per-finding history retention, budget checks, guest isolation, changed RSVP and confirmed-headcount replanning on the custom domain. A real run raised two findings, revised the plan once and explicitly verified both resolved. The original findings, concrete Workhorse responses, independent verification reasons and both review rounds are recorded in [review-feedback.json](validation/review-feedback.json).
+
+Offline regression tests additionally exercise three successive revisions, newly raised findings, omitted old findings staying open, deterministic findings overriding incorrect model resolution, early completion and explicit organizer-input requirements.
 
 ## Accessibility checks
 
@@ -62,9 +72,11 @@ The [axe-core report](validation/accessibility.json) contains 12 screen configur
 
 All recorded scans returned zero violations for the selected WCAG 2 A, 2 AA and 2.1 AA rule sets. The report retains needsManualReview entries rather than treating them as automatic passes.
 
+The persistent-auth release additionally rescanned registration and the updated review panel with zero detected violations. These targeted results are in [accessibility-update.json](validation/accessibility-update.json), with manual-review items retained.
+
 Manual checks covered the mobile viewport’s horizontal fit, the keyboard skip link, reduced motion, text alternatives for charts, native form controls and visual inspection of the captured screens. Full screen-reader testing and a WCAG certification assessment remain outside this record.
 
-The reusable browser scanner is [scripts/audit-ui.js](../scripts/audit-ui.js). Initialize it on the public page before signing in so it can scan private screens without reloading the memory-only account session.
+The reusable browser scanner is [scripts/audit-ui.js](../scripts/audit-ui.js). It initializes axe with a page reload, after which Firebase restores the persistent sign-in.
 
 ## Hosting and headers
 

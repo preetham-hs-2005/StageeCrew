@@ -15,7 +15,7 @@ flowchart TD
     M --> H[Workhorse]
     H --> P[Python money and timing checks]
     P --> D[Devil's Advocate]
-    D -->|findings, one revision| H
+    D -->|all findings, up to three revisions| H
     D -->|reviewed result| DB
     API -->|individual invitation| R[Resend]
     R --> G[Guest]
@@ -23,13 +23,13 @@ flowchart TD
     DB -->|progress and results through API| UI
 ```
 
-The review loop executes at most two reviews and one Workhorse revision. The diagram’s return edge is bounded in the implementation.
+The review loop executes at most four reviews and three Workhorse revisions. Each finding has a stable ID. Every revision receives the entire finding record, and the reviewer must explicitly recheck every ID. Omitted findings remain open. Current Python validation failures override model claims of resolution. The process stops early when all findings are verified resolved or remaining items explicitly need organizer input. Every round and the final stop reason are persisted in Firestore.
 
 ## Components
 
 | Module | Responsibility |
 | --- | --- |
-| frontend/src/auth.js | Email/password registration, login, password reset, sign-out and memory-only Auth state |
+| frontend/src/auth.js | Email/password registration, login, password reset, sign-out and SDK-managed persistent Auth state |
 | frontend/src/api.js | Attach the current ID token, parse HTTP errors and call guest routes |
 | backend/stageecrew/api.py | Verify Firebase identity, check ownership, validate payloads and expose routes |
 | models.py | Pydantic input and model-output contracts |
@@ -37,6 +37,7 @@ The review loop executes at most two reviews and one Workhorse revision. The dia
 | jobs.py | Reserve one active run and save its immutable input snapshot |
 | workflow.py | Execute the interview or plan, record handoffs and publish results |
 | budget.py | Calculate paise totals and detect schedule overlaps |
+| feedback.py | Preserve all findings, reconcile explicit reviewer decisions and prevent silent resolution |
 | guests.py | Normalize addresses, import idempotently and resolve invitation tokens |
 | delivery.py | Compose escaped email, reserve a send and call Resend |
 
@@ -88,7 +89,7 @@ Validation failures return 400. Missing/invalid identity returns 401. An event o
 
 The client polls an active run about every 1.8 seconds, an idle event every 12 seconds and an open guest list every five seconds. Background tabs skip these reads. The chart and home scene skip rendering when hidden or offscreen. Three.js is loaded separately from the main interface, and device pixel ratios are capped.
 
-Application records stay in Firestore. The active Firebase Auth session and rendered UI data stay in memory. Refreshing the page requires a fresh sign-in and then reads the same account’s cloud records.
+Application records stay in Firestore and are fetched through API responses marked private, no-store. The Firebase SDK persists authentication in IndexedDB, with localStorage as a fallback, and refreshes ID tokens. Refresh and browser reopening restore the same account before protected API calls begin. Sign-out clears the SDK-managed session. Event records are only rendered in memory, without a browser event database or offline cache. Authentication persistence is separate from event storage. See [Firebase authentication persistence](https://firebase.google.com/docs/auth/web/auth-state-persistence).
 
 ## Security boundaries
 

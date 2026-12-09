@@ -1,4 +1,5 @@
 {
+  "release": "Historical memory-only authentication baseline, superseded by persistent-auth.json",
   "date": "2026-12-09",
   "origin": "https://stagecrew.tech",
   "checks": {

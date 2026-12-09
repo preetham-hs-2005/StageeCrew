@@ -84,7 +84,7 @@ async def draft(context):
     return await ask(
         "workhorse",
         Plan,
-        "Use 24-hour HH:MM times, one venue-local day, and do not overlap main programme slots. Preserve fixed costs and the requested headcount. Mark prices confirmed only if supplied by the host. Use assumptions for unknowns. When given review feedback, revise the draft.",
+        "Use 24-hour HH:MM times, one venue-local day, and do not overlap main programme slots. Preserve fixed costs and the requested headcount. Mark prices confirmed only if supplied by the host. Use assumptions for unknowns. When given review_findings, address EVERY finding, preserve earlier fixes, and return one feedback_responses entry per finding_id describing the concrete change and its location in the plan. If a finding needs host information or cannot be fixed, explain exactly why and what is needed. Do not invent confirmations or claim a fix without changing the plan.",
         context,
     )
 
@@ -93,6 +93,6 @@ async def review(context):
     return await ask(
         "reviewer",
         Review,
-        "Return an empty issues list when this plan passes your checks. Consider constraints which Python arithmetic cannot check.",
+        "Independently verify the actual draft, not just the Workhorse's claims. Return one finding_reviews entry for EVERY review_findings ID, including previously resolved findings. Mark resolved only with specific evidence in this draft, open when a correction is still required, or needs_input when an organizer decision or missing fact prevents a safe fix, explaining what is needed. Do not silently omit old findings. Put only NEW actionable findings in issues; use existing IDs for existing findings. Python budget_totals and computed_findings are authoritative for arithmetic and overlaps. Do not claim a correct sum is incorrect or insist that all money must be spent. Return an empty issues list when there are no new mistakes. Consider constraints Python cannot check.",
         context,
     )

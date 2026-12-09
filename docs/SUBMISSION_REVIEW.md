@@ -20,7 +20,7 @@ The review fixed a race in which the job could finish between two independent re
 - The backend verifies ID tokens and checks owner UID for every event, guest import, send and replan.
 - User profile IDs and email values come from verified identity, preventing a submitted email from changing the profile’s owner.
 - Firestore rules deny direct browser access. Passwords stay with Firebase Auth.
-- Auth persistence is in memory. The browser check found empty localStorage and sessionStorage for the application.
+- Firebase manages persistent authentication in IndexedDB, with localStorage as a fallback. Event records have no browser persistence. Protected API responses are private, no-store, and server-side ownership checks still apply after refresh.
 - Guest tokens are generated from 32 random bytes. Guest replies are scoped to the matching event and token.
 - Email HTML is escaped. Secret Manager supplies the server’s Resend key.
 - The site sends security headers for CSP, framing, transport, permissions, MIME handling and referrers.
@@ -37,13 +37,13 @@ This is a hackathon deployment. External penetration testing, broad bot protecti
 
 Active planning polls about every 1.8 seconds, idle events every 12 seconds and open guest dashboards every five seconds. Hidden tabs skip reads. The 3D scene and chart skip rendering when not visible. WebGL pixel ratios are capped and Three.js is loaded separately. Hashed assets receive immutable caching, and entry documents revalidate.
 
-Only one normal active run is allowed per event. Review is limited to two passes and one revision. No load-test throughput or latency benchmark is asserted.
+Only one normal active run is allowed per event. Review allows four passes and three revisions, stopping early when all findings are resolved or remaining items require organizer information. Every finding is carried forward and explicitly checked. No load-test throughput or latency benchmark is asserted.
 
 ## Testing
 
-**25 offline regression tests passed.** The live custom-domain smoke test also passed registration/sign-in, fresh-session Firestore persistence, all three roles, budget reconciliation, duplicate guest import, changed RSVP, account isolation, invalid token rejection and confirmed-headcount replanning.
+**28 offline regression tests passed.** These include multi-round feedback, omitted findings staying open, Python checks overriding incorrect model resolution, and explicit organizer-input requirements. The live custom-domain smoke test also passed registration/sign-in, fresh-session Firestore persistence, all three roles, budget reconciliation, duplicate guest import, changed RSVP, account isolation, invalid token rejection and confirmed-headcount replanning.
 
-The browser flow separately exercised registration, incorrect-password feedback, sign-in after refresh, the same saved event, all plan tabs, invitation preparation, mobile RSVP and live host totals. A test invitation was accepted by Resend from invites@stagecrew.tech with the custom-domain configuration.
+The browser flow separately exercised registration, incorrect-password feedback, the same saved event, all plan tabs, invitation preparation, mobile RSVP and live host totals. Persistent-session verification is recorded separately in the validation record. A test invitation was accepted by Resend from invites@stagecrew.tech with the custom-domain configuration.
 
 The [validation record](VALIDATION.md) and [machine-readable reports](validation/) provide the evidence.
 
@@ -64,7 +64,7 @@ Axe-core reported zero violations for the selected WCAG 2 A, 2 AA and 2.1 AA rul
 | Event type, date, budget and guest count | Organizer intake plus optional venue and arrival time | [Brief screenshot](screenshots/event-brief.png) |
 | Mastermind breaks down and assigns the work | Dedicated Google ADK role, interview and assignments | [Questions](screenshots/crew-questions.png), persisted trace |
 | Workhorse completes the work | Dedicated role returns schedule, expenses and owned tasks | [Schedule](screenshots/schedule.png), [checklist](screenshots/checklist.png) |
-| Devil’s Advocate checks and returns work | Independent role reviews deterministic findings and practical constraints, requests one revision | [Review](screenshots/review.png), workflow regression test |
+| Devil’s Advocate checks and returns work | Independent role reviews all findings across up to three revisions, explicitly records each outcome | [Review](screenshots/review.png), workflow regression tests |
 | Schedule, budget split and checklist | Structured output with Python totals and conflict checks | [Budget](screenshots/budget.png), unit tests |
 | Practical, checked plan | Visible assumptions, remaining findings and bounded re-review | Review tab and live smoke test |
 | Deployed web app | Firebase Hosting and Python Cloud Functions at stagecrew.tech | HTTPS, API and browser checks |

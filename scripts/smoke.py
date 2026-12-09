@@ -112,6 +112,17 @@ def run(url, replan, send_test_to=None):
     host.request("POST", path + "/runs", {"answers": [answer for _ in event["questions"]]})
     event = host.wait(path)
     result = event["result"]
+    check("feedback" in result and "review_history" in result, "Missing per-finding review record.")
+    known_findings = set()
+    for review_round in result["review_history"]:
+        current_ids = {row["id"] for row in review_round["findings"]}
+        check(known_findings <= current_ids, "A reviewer finding disappeared between rounds.")
+        known_findings = current_ids
+    check(
+        result["issues"]
+        == [row["issue"] for row in result["feedback"] if row["status"] != "resolved"],
+        "The final open findings do not match the feedback record.",
+    )
     check(
         {s["role"] for s in event["job"]["trace"]} == {"mastermind", "workhorse", "reviewer"},
         "Missing agent handoff.",
