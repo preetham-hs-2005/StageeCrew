@@ -29,9 +29,9 @@ export default function App() {
               : path.startsWith("/r/")
                 ? "Your invitation"
                 : path.startsWith("/events/")
-                  ? "Event workspace"
-                  : "AI event planner";
-    document.title = title + " | StageCrew";
+                  ? path.endsWith("/guests") ? "Guest list" : "Event plan"
+                  : "";
+    document.title = title ? title + " | StageCrew" : "StageCrew";
   }, [path]);
   const invite = path.match(/^\/r\/([\da-f]{32})$/);
   if (invite) return <Rsvp id={invite[1]} />;

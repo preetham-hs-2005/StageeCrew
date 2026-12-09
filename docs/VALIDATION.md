@@ -84,6 +84,8 @@ HTTPS requests to the apex custom domain and /api/health succeeded with certific
 
 The production entry document was compared with the local build’s hashed asset references. The backend’s configured PUBLIC_URL is https://stagecrew.tech. New invitations use that origin.
 
+The public page title is StageCrew. Generic production/studio wording was removed from visible controls, errors, event headings and the 3D cards. A browser check verified all four plan tabs and the guest-list title, and confirmed that old release query parameters are removed without losing URL fragments. See [labels.json](validation/labels.json). Affected screenshots were recaptured from the deployed site.
+
 Hosting config includes CSP, X-Frame-Options, HSTS, Permissions-Policy, X-Content-Type-Options and Referrer-Policy. Hashed assets use immutable caching and entry routes revalidate.
 
 ## Screenshots

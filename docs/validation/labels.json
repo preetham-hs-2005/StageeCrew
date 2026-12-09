@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-09",
+  "origin": "https://stagecrew.tech",
+  "homeTitle": "StageCrew",
+  "legacyReleaseParameterRemoved": true,
+  "urlFragmentPreserved": true,
+  "checkedPlanTabs": [
+    "Schedule",
+    "Budget",
+    "Checklist",
+    "Review"
+  ],
+  "labelsAbsent": true,
+  "pageTitlesUpdated": true
+}

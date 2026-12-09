@@ -18,7 +18,7 @@ export function PlanView({ result, brief, job }) {
     <section className="card plan">
       <CardTitle
         icon={Ticket}
-        title="Production plan"
+        title="Event plan"
         aside={<span className="tag">{result.headcount} guests</span>}
       />
       <p className="summary">{plan.summary}</p>

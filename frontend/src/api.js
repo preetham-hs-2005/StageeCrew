@@ -21,7 +21,7 @@ export async function api(path, body, guest = false) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error(
-      result.error || "The studio could not connect. Please try again.",
+      result.error || "Could not connect. Please try again.",
     );
     error.status = response.status;
     throw error;

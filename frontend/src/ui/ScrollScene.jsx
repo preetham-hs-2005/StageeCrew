@@ -11,7 +11,7 @@ function labelTexture(title, subtitle, color) {
   c.fillRect(0, 0, 768, 480);
   c.fillStyle = "#161630";
   c.font = "bold 24px Arial";
-  c.fillText("STAGECREW / EVENT OPERATIONS", 46, 58);
+  c.fillText("STAGECREW", 46, 58);
   c.fillRect(46, 88, 676, 2);
   c.font = "bold 68px Arial";
   c.fillText(title, 46, 230);

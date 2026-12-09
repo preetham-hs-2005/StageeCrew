@@ -13,7 +13,7 @@ export const crew = [
   {
     id: "workhorse",
     name: "Workhorse",
-    role: "Planning & production",
+    role: "Schedule, budget & checklist",
     action: "Builds the schedule, budget and checklist.",
     color: "#367f76",
     light: "#e1f1e9",

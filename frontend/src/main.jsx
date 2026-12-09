@@ -9,4 +9,11 @@ import "@fontsource/barlow-condensed/latin-700.css";
 import "./design.css";
 import App from "./App";
 
+// Remove old deployment labels while preserving invitation fragments.
+const url = new URL(window.location.href);
+if (url.searchParams.has("release")) {
+  url.searchParams.delete("release");
+  history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+}
+
 createRoot(document.getElementById("root")).render(<App />);

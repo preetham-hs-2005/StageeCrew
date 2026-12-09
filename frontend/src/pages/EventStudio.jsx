@@ -82,7 +82,7 @@ export default function EventStudio({ id, guestsOpen }) {
             Open my events
           </button>
         ) : (
-          "Opening event studio…"
+          "Opening your event…"
         )}
       </div>
     );
@@ -112,7 +112,7 @@ export default function EventStudio({ id, guestsOpen }) {
           onClick={() => navigate(url)}
         >
           <ListMusic size={16} />
-          Production plan
+          Event plan
         </button>
         <button
           className={guestsOpen ? "active" : ""}
