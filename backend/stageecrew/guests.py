@@ -23,6 +23,11 @@ def recipients(raw):
     return emails
 
 
+def arrival_time(event):
+    proposed = (event.get("result") or {}).get("plan", {}).get("guest_arrival")
+    return event["brief"].get("guest_arrival") or proposed or "Time to be confirmed"
+
+
 @firestore.transactional
 def create_missing(transaction, addresses):
     snapshots = db().get_all(list(addresses), transaction=transaction)

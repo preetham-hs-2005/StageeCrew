@@ -16,6 +16,7 @@ class EventBrief(BaseModel):
     budget: int = Field(ge=1, le=100_000_000)
     guests: int = Field(ge=1, le=100_000)
     location: str = Field(default="", max_length=300)
+    guest_arrival: Clock | None = None
 
 
 class Question(BaseModel):
@@ -54,6 +55,10 @@ class Task(BaseModel):
 
 class Plan(BaseModel):
     summary: str = Field(max_length=800)
+    guest_arrival: Clock | None = Field(
+        default=None,
+        description="Guest-facing arrival time, excluding staff setup. Use the host's specified time when available.",
+    )
     schedule: list[Slot] = Field(min_length=1, max_length=24)
     expenses: list[Expense] = Field(min_length=1, max_length=30)
     checklist: list[Task] = Field(min_length=1, max_length=30)

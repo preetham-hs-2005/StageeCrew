@@ -113,6 +113,7 @@ def get_event(event_id):
         **{k: v for k, v in event.items() if k != "owner"},
         "job": {**{k: job[k] for k in fields if k in job}, "stalled": stalled},
         "delivery_ready": bool(delivery.ready()),
+        "invitation_time": guests.arrival_time(event),
     }
 
 
@@ -170,12 +171,11 @@ def guest_rsvp(event_id):
         guest.reference.update({"reply": reply, "replied_at": firestore.SERVER_TIMESTAMP})
     event = ref.get().to_dict()
     brief = event["brief"]
-    slots = (event.get("result") or {}).get("plan", {}).get("schedule", [])
     return {
         "title": brief["title"],
         "date": brief["date"],
         "kind": brief["kind"],
         "location": brief.get("location"),
-        "time": min((s["start"] for s in slots), default=""),
+        "time": guests.arrival_time(event),
         "reply": reply,
     }

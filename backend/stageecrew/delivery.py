@@ -9,6 +9,7 @@ import requests
 from google.cloud import firestore
 from werkzeug.exceptions import Conflict, Forbidden, NotFound, ServiceUnavailable
 
+from .guests import arrival_time
 from .store import db
 
 PUBLIC_URL = os.getenv("PUBLIC_URL", "https://stageecrew.web.app").rstrip("/")
@@ -42,8 +43,7 @@ def reserve_send(transaction, ref, event):
 def compose(event, guest):
     record = event.get().to_dict()
     brief = record["brief"]
-    slots = (record.get("result") or {}).get("plan", {}).get("schedule", [])
-    start = min((slot["start"] for slot in slots), default="Time to be confirmed")
+    start = arrival_time(record)
     link = f"{PUBLIC_URL}/r/{event.id}#{guest['token']}"
     body = (
         f"<h1>{html.escape(brief['title'])}</h1><p>You’re invited on {brief['date']}.</p>"

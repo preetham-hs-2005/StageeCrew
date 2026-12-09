@@ -74,7 +74,6 @@ export default function Guests({ event, rows, refresh, replan, busy }) {
       setError("Open the personal link and copy it from the address bar.");
     }
   }
-  const slot = event.result?.plan.schedule?.map((x) => x.start).sort()[0];
   return (
     <div className="stack">
       <section className="card">
@@ -128,7 +127,8 @@ export default function Guests({ event, rows, refresh, replan, busy }) {
               <strong>{event.brief.title}</strong>
               <span>
                 {eventDate(event.brief.date)}
-                {slot ? " · " + slot : ""} ·{" "}
+                {" · " +
+                  (event.invitation_time || "Time to be confirmed")} ·{" "}
                 {event.brief.location || "Venue to be confirmed"}
               </span>
             </div>

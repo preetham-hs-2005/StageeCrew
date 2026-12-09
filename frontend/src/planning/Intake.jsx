@@ -16,6 +16,7 @@ export function BriefForm({ onSubmit, busy }) {
           const data = Object.fromEntries(new FormData(e.currentTarget));
           onSubmit({
             ...data,
+            guest_arrival: data.guest_arrival || null,
             budget: Number(data.budget),
             guests: Number(data.guests),
           });
@@ -76,13 +77,17 @@ export function BriefForm({ onSubmit, busy }) {
             required
           />
         </label>
-        <label className="wide">
+        <label>
           Venue or meeting link <small>Optional</small>
           <input
             name="location"
             placeholder="Venue name or online meeting link"
             maxLength={300}
           />
+        </label>
+        <label>
+          Guest arrival time <small>Optional</small>
+          <input type="time" name="guest_arrival" />
         </label>
         <div className="form-foot wide">
           <span>The crew will ask 4–5 follow-up questions.</span>

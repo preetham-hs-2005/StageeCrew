@@ -67,6 +67,7 @@ def run(url, replan):
         "kind": "Workshop",
         "date": "2026-12-19",
         "location": "Main auditorium",
+        "guest_arrival": "10:00",
         "guests": 60,
         "budget": 15000,
     }
@@ -101,6 +102,10 @@ def run(url, replan):
         response = requests.post(guest_api, json={"token": token, "reply": reply}, timeout=30)
         response.raise_for_status()
         check(response.json()["reply"] == reply, "Guest reply did not update.")
+        check(
+            response.json()["time"] == event["invitation_time"] == "10:00",
+            "Guest arrival time differs between the preview and RSVP page.",
+        )
         rows = host.request("GET", path + "/guests")["guests"]
         check(
             len(rows) == 1 and rows[0]["reply"] == reply and rows[0]["replied_at"],
