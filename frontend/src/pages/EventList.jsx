@@ -1,19 +1,10 @@
 import { useState, useEffect } from "react";
-import {
-  CalendarDays,
-  FolderOpen,
-  Ticket,
-  Plus,
-  ChevronRight,
-} from "lucide-react";
+import { Plus, CalendarDays, ChevronRight } from "lucide-react";
 import { api, eventDate, money } from "../api";
-import { CardTitle, Notice } from "../ui/Common";
+import { Notice } from "../ui/Common";
 import { navigate } from "../navigation";
-import { Hero } from "../ui/Hero";
-import { tilt, resetTilt } from "../ui/tilt";
 export default function EventList() {
   const [events, setEvents] = useState(null),
-    [selected, setSelected] = useState(null),
     [error, setError] = useState("");
   useEffect(() => {
     let live = true;
@@ -25,61 +16,64 @@ export default function EventList() {
     };
   }, []);
   return (
-    <>
-      <Hero selected={selected} onSelect={setSelected} />
-      <div className="page-intro">
-        <div className="eyebrow">WORKSPACE</div>
-        <h1>My events</h1>
-        <p>Events saved in this browser’s organizer workspace.</p>
-      </div>
-      <section className="card">
-        <CardTitle
-          icon={FolderOpen}
-          title="Event library"
-          aside={
-            <button className="secondary" onClick={() => navigate("/")}>
-              <Plus size={15} />
-              New event
-            </button>
-          }
-        />
-        <Notice>{error}</Notice>
-        {events === null && !error ? (
-          <p className="pad">Opening your library…</p>
-        ) : events?.length ? (
-          <div className="library">
-            {events.map((e) => (
-              <button
-                className="dimensional event-pass"
-                onPointerMove={tilt}
-                onPointerLeave={resetTilt}
-                key={e.id}
-                onClick={() => navigate("/events/" + e.id)}
-              >
-                <span className="library-icon">
-                  <Ticket />
-                </span>
+    <div className="event-library">
+      <header className="library-heading">
+        <div>
+          <span className="eyebrow">A LITTLE SOMETHING TO LOOK FORWARD TO</span>
+          <h1>
+            Your plans.
+            <br />
+            <em>Taking shape.</em>
+          </h1>
+          <p>Your events are saved in this browser.</p>
+        </div>
+        <button className="primary" onClick={() => navigate("/")}>
+          Make another plan <Plus size={17} />
+        </button>
+      </header>
+      <Notice>{error}</Notice>
+      {!events && !error ? (
+        <div className="empty">Gathering your events…</div>
+      ) : events?.length ? (
+        <div className="event-grid">
+          {events.map((e, i) => (
+            <button
+              className="event-poster"
+              key={e.id}
+              onClick={() => navigate("/events/" + e.id)}
+              style={{
+                "--poster":
+                  i % 3 === 0 ? "#c8ff72" : i % 3 === 1 ? "#c5baff" : "#d9e7ff",
+              }}
+            >
+              <div className="poster-top">
+                <span>{e.brief.kind}</span>
+                <ChevronRight size={22} />
+              </div>
+              <div className="poster-art" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+              <h2>{e.brief.title}</h2>
+              <div className="poster-bottom">
+                <span>{eventDate(e.brief.date)}</span>
                 <span>
-                  <strong>{e.brief.title}</strong>
-                  <small>
-                    {eventDate(e.brief.date)} · {e.brief.guests} guests ·{" "}
-                    {money(e.brief.budget)}
-                  </small>
+                  {e.brief.guests} people · {money(e.brief.budget)}
                 </span>
-                <ChevronRight size={18} />
-              </button>
-            ))}
-          </div>
-        ) : !error ? (
-          <div className="empty">
-            <CalendarDays size={30} />
-            <h3>Your first event starts here.</h3>
-            <button className="primary" onClick={() => navigate("/")}>
-              Create an event
+              </div>
             </button>
-          </div>
-        ) : null}
-      </section>
-    </>
+          ))}
+        </div>
+      ) : !error ? (
+        <section className="empty">
+          <CalendarDays size={30} />
+          <h2>Room for your first event.</h2>
+          <button className="primary" onClick={() => navigate("/")}>
+            Let’s get started
+          </button>
+        </section>
+      ) : null}
+    </div>
   );
 }

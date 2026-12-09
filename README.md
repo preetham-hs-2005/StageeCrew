@@ -1,10 +1,10 @@
-# StageeCrew
+# StageCrew
 
-StageeCrew is an AI event production studio. An organizer opens the site, answers questions about the event, watches three agents prepare and review a plan, and shares personal RSVP links. The browser keeps the organizer session across refreshes.
+StageCrew is an AI event production studio. An organizer opens the site, answers questions about the event, watches three agents prepare and review a plan, and shares personal RSVP links. The browser keeps the organizer session across refreshes.
 
 **[Open the deployed studio](https://stageecrew.web.app)**
 
-The stage can be orbited by dragging, viewed from three camera presets, and lit in Ember, Ultraviolet or Aurora. Select a crew sculpture to spotlight an agent. The budget and guest dashboard include rotatable 3D allocation charts with selectable categories. Event cards and the guest invitation respond to pointer movement. A saved Going reply triggers a confetti animation. Motion controls and the device’s reduced-motion preference govern the animated stage.
+The home page is a scroll-driven story. A pinned Three.js scene separates, orbits and reunites event passes as the organizer moves through the idea, the three-agent workflow, the budget and invitations. The event workspace, library and guest invitation use a shared light interface. The budget and guest dashboard include selectable 3D allocation charts. Reduced-motion settings are respected.
 
 ## Try the judge’s flow
 
@@ -14,7 +14,7 @@ The stage can be orbited by dragging, viewed from three camera presets, and lit 
 4. Open **Guest list**, enter an email address, and choose **Prepare personal links**. Open the personal link in another browser or on a phone. Change the reply from Going to Maybe and watch the organizer’s totals update.
 5. Change the reply back to Going and choose **Replan for confirmed**. The crew works from the confirmed headcount and keeps the original estimate and guest links.
 
-**Delivery status.** Personal links and RSVP tracking work on the public deployment. The email provider decision is open. An optional Resend adapter is included. The live portal marks invitations Unsent until a sender is configured and accepts a send request.
+**Email delivery.** The portal uses Resend to send individual invitations from invites@stagecrew.tech. The API key is bound to the API function through Google Secret Manager. Each invitation has its own RSVP link and delivery state.
 
 ## How the crew works
 
@@ -24,7 +24,7 @@ The stage can be orbited by dragging, viewed from three camera presets, and lit 
 | Workhorse | Produces structured event data and revises a draft when the reviewer flags issues. |
 | Devil’s Advocate | Compares the plan to the answers, headcount, timing and computed totals. Reviews the revised draft once and exposes any remaining findings. |
 
-Each role runs as a Google ADK `LlmAgent` backed by Gemini on Vertex AI. Pydantic validates model responses. Python calculates budget amounts in paise, detects overlapping programme slots and flags overspending independently of Gemini. Firestore records real agent handoffs. The three-dimensional stage and activity panel follow those recorded states.
+Each role runs as a Google ADK `LlmAgent` backed by Gemini on Vertex AI. Pydantic validates model responses. Python calculates budget amounts in paise, detects overlapping programme slots and flags overspending independently of Gemini. Firestore records real agent handoffs. The activity panel follows those recorded states.
 
 ## Repository layout
 
@@ -46,7 +46,7 @@ frontend/src/
   pages/                 Organizer studio and event library
   planning/              Intake, follow-up questions, plan and review
   guests/                Host guest list and mobile RSVP page
-  ui/                    Shared controls and interactive Three.js stage
+  ui/                    Shared controls, scroll-driven scene and allocation charts
 scripts/                 Deployment and opt-in live verification
 tests/                   Offline regression tests
 ```
@@ -95,6 +95,6 @@ The optional live test creates a test event and uses Gemini. It exercises the de
 .venv/Scripts/python scripts/smoke.py --replan
 ```
 
-### Optional email delivery
+### Email delivery
 
-To activate the included adapter after choosing Resend, configure the verified sender address in `INVITE_FROM` and bind `RESEND_API_KEY` and `INVITE_SEND_CODE` from Google Secret Manager to the **API function**. The organizer provides the send code only when sending. These values belong on the server. Each recipient has an independent delivery status and a stable provider idempotency key. “Sent” means the provider accepted the message. The guest’s RSVP is tracked separately.
+The deployed API uses the Secret Manager binding `RESEND_API_KEY` and sender `INVITE_FROM=StageCrew <invites@stagecrew.tech>`. Each recipient has an independent delivery status and a stable provider idempotency key. “Sent” means Resend accepted the message. The guest’s RSVP is tracked separately. Organizer ownership is checked before each send. The API bounds delivery requests to 1,000 per organizer per day.

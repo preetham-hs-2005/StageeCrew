@@ -3,11 +3,10 @@
 import html
 import os
 from datetime import UTC, datetime, timedelta
-from hmac import compare_digest
 
 import requests
 from google.cloud import firestore
-from werkzeug.exceptions import Conflict, Forbidden, NotFound, ServiceUnavailable
+from werkzeug.exceptions import Conflict, NotFound, ServiceUnavailable, TooManyRequests
 
 from .guests import arrival_time
 from .store import db
@@ -16,7 +15,7 @@ PUBLIC_URL = os.getenv("PUBLIC_URL", "https://stageecrew.web.app").rstrip("/")
 
 
 def ready():
-    return all(os.getenv(key) for key in ("RESEND_API_KEY", "INVITE_FROM", "INVITE_SEND_CODE"))
+    return bool(os.getenv("RESEND_API_KEY"))
 
 
 @firestore.transactional
@@ -28,7 +27,17 @@ def reserve_send(transaction, ref, event):
         return None
     if guest["status"] == "Sending" and guest["lease_until"] > datetime.now(UTC):
         raise Conflict("This invite is being sent.")
+    owner = event.get(transaction=transaction).get("owner")
+    quota = (
+        db()
+        .collection("delivery_usage")
+        .document(owner + "_" + datetime.now(UTC).date().isoformat())
+    )
+    used = (quota.get(transaction=transaction).to_dict() or {}).get("sends", 0)
+    if used >= 1000:
+        raise TooManyRequests("This organizer has reached the daily invitation limit.")
     invitation = guest.get("invitation") or compose(event, guest)
+    transaction.set(quota, {"sends": used + 1})
     transaction.update(
         ref,
         {
@@ -45,29 +54,37 @@ def compose(event, guest):
     brief = record["brief"]
     start = arrival_time(record)
     link = f"{PUBLIC_URL}/r/{event.id}#{guest['token']}"
+    title = html.escape(brief["title"])
+    venue = html.escape(brief.get("location") or "Venue to be confirmed")
     body = (
-        f"<h1>{html.escape(brief['title'])}</h1><p>You’re invited on {brief['date']}.</p>"
-        f"<p>{html.escape(brief.get('location') or 'Venue to be confirmed')}</p>"
-        f"<p>{html.escape(start)}</p>"
-        f'<p><a href="{link}">View invitation and RSVP</a></p>'
+        '<div style="background:#f3f1fb;padding:40px 16px;font-family:Arial,sans-serif;color:#242135">'
+        '<div style="max-width:520px;margin:auto;background:white;border-radius:16px;overflow:hidden">'
+        '<div style="padding:24px 30px;background:#c5baff;font-size:22px;font-weight:bold">StageCrew</div>'
+        '<div style="padding:30px"><p style="font-size:11px;letter-spacing:2px;color:#81758d">YOU’RE ON THE LIST</p>'
+        f'<h1 style="font-size:36px;font-weight:500;letter-spacing:-1px">{title}</h1>'
+        f'<p style="color:#81758d">{brief["date"]} · {html.escape(start)}</p>'
+        f'<p style="color:#81758d">{venue}</p>'
+        '<p style="margin:28px 0">A little something to look forward to. Let your host know if you can make it.</p>'
+        f'<a href="{link}" style="display:inline-block;border-radius:30px;background:#4235ed;color:white;'
+        'padding:15px 24px;text-decoration:none">View invitation &amp; RSVP</a>'
+        '<p style="font-size:12px;color:#998ca5;margin-top:30px">Your personal link lets you change your reply anytime.</p>'
+        "</div></div></div>"
     )
     return {
-        "from": os.environ["INVITE_FROM"],
+        "from": os.getenv("INVITE_FROM", "StageCrew <invites@stagecrew.tech>"),
         "to": [guest["email"]],
         "subject": f"You're invited to {brief['title']}",
         "html": body,
+        "text": f"You're invited to {brief['title']} on {brief['date']} at {start}. "
+        f"{brief.get('location') or 'Venue to be confirmed'}. RSVP: {link}",
     }
 
 
-def send(event, guest_id, code):
+def send(event, guest_id):
     if not ready():
         raise ServiceUnavailable(
             "Email delivery is awaiting sender setup. Personal RSVP links are ready to share."
         )
-    if not isinstance(code, str) or not compare_digest(
-        code.encode(), os.environ["INVITE_SEND_CODE"].encode()
-    ):
-        raise Forbidden("Enter the organizer send code.")
     ref = event.collection("guests").document(guest_id)
     payload = reserve_send(db().transaction(), ref, event)
     if not payload:

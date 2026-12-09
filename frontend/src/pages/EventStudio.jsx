@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Users, ListMusic } from "lucide-react";
 import { api } from "../api";
 import { navigate } from "../navigation";
-import { Hero } from "../ui/Hero";
+import { eventDate, money } from "../api";
 import { CrewCard } from "../ui/CrewCard";
 import { InterviewForm } from "../planning/Intake";
 import { RunStatus } from "../planning/RunStatus";
@@ -81,16 +81,25 @@ export default function EventStudio({ id, guestsOpen }) {
       </div>
     );
   const job = event.job,
-    running = ["queued", "running"].includes(job.status),
-    active = running ? job.role : null;
+    running = ["queued", "running"].includes(job.status);
   return (
-    <>
-      <Hero
-        event={event}
-        active={active}
-        selected={selected}
-        onSelect={setSelected}
-      />
+    <div className="event-workspace">
+      <header className="event-heading">
+        <div>
+          <span className="eyebrow">{event.brief.kind} / YOUR EVENT</span>
+          <h1>{event.brief.title}</h1>
+          <p>
+            {eventDate(event.brief.date)} ·{" "}
+            {event.brief.location || "Venue to be confirmed"}
+          </p>
+        </div>
+        <div className="event-stat">
+          <strong>{money(event.brief.budget)}</strong>
+          <span>event budget</span>
+          <strong>{event.brief.guests}</strong>
+          <span>planned guests</span>
+        </div>
+      </header>
       <div className="view-switch">
         <button
           className={!guestsOpen ? "active" : ""}
@@ -147,6 +156,6 @@ export default function EventStudio({ id, guestsOpen }) {
           <CrewCard job={job} selected={selected} setSelected={setSelected} />
         </aside>
       </div>
-    </>
+    </div>
   );
 }

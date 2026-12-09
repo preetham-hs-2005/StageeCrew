@@ -71,7 +71,7 @@ def owned(event_id):
 
 @app.get("/api/health")
 def health():
-    return {"service": "StageeCrew", "status": "ok"}
+    return {"service": "StageCrew", "status": "ok"}
 
 
 @app.route("/api/events", methods=["POST", "GET"])
@@ -154,7 +154,7 @@ def send_invite(event_id, guest_id):
     ref = owned(event_id).reference
     if not re.fullmatch("[0-9a-f]{64}", guest_id):
         raise NotFound()
-    delivery.send(ref, guest_id, payload().get("code", ""))
+    delivery.send(ref, guest_id)
     return {"status": "Sent"}
 
 

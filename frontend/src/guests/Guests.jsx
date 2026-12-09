@@ -8,7 +8,6 @@ export default function Guests({ event, rows, refresh, replan, busy }) {
   const [list, setList] = useState(""),
     [working, setWorking] = useState(false),
     [error, setError] = useState(""),
-    [code, setCode] = useState(""),
     [copied, setCopied] = useState("");
   const counts = Object.fromEntries(
     ["Going", "Maybe", "Can't go", "Awaiting"].map((r) => [
@@ -52,7 +51,7 @@ export default function Guests({ event, rows, refresh, replan, busy }) {
       const failures = [];
       for (const guest of pending) {
         try {
-          await api(base + "/" + guest.id + "/send", { code });
+          await api(base + "/" + guest.id + "/send", {});
         } catch (e) {
           if (e.status === 403 || e.status === 401) throw e;
           failures.push(guest.email);
@@ -164,23 +163,15 @@ export default function Guests({ event, rows, refresh, replan, busy }) {
             <>
               <p className="subtle">
                 {event.delivery_ready
-                  ? "Send invitations individually from your connected sender."
+                  ? "Invitations are sent from invites@stagecrew.tech."
                   : "Email sender setup is pending. You can share each personal RSVP link now."}
               </p>
               {event.delivery_ready && (
                 <div className="send-row">
-                  <label>
-                    Organizer send code
-                    <input
-                      type="password"
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
-                    />
-                  </label>
                   <Primary
                     busy={working}
                     onClick={() => send()}
-                    disabled={!code || rows.every((g) => g.status === "Sent")}
+                    disabled={rows.every((g) => g.status === "Sent")}
                   >
                     Send pending invites
                   </Primary>
@@ -202,7 +193,7 @@ export default function Guests({ event, rows, refresh, replan, busy }) {
                     {g.status === "Failed" && event.delivery_ready && (
                       <button
                         className="secondary"
-                        disabled={working || !code}
+                        disabled={working}
                         onClick={() => send([g])}
                       >
                         Retry send

@@ -6,8 +6,7 @@ import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/dm-sans/latin-700.css";
 import "@fontsource/barlow-condensed/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
-import "./styles.css";
-import "./experience.css";
+import "./design.css";
 import App from "./App";
 
 createRoot(document.getElementById("root")).render(<App />);

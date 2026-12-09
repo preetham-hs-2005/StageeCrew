@@ -3,9 +3,11 @@ import { TriangleAlert, LoaderCircle } from "lucide-react";
 export function Brand() {
   return (
     <span className="brand">
-      <img src="/mark.svg" alt="" />
+      <span className="brand-symbol" aria-hidden="true">
+        s<span>c</span>
+      </span>
       <span>
-        StageeCrew<span className="brand-point">.</span>
+        StageCrew<span className="brand-point">®</span>
       </span>
     </span>
   );

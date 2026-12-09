@@ -1,14 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  CalendarDays,
-  Menu,
-  SlidersHorizontal,
-  FolderOpen,
-  Users,
-  Plus,
-  Command,
-  ChevronRight,
-} from "lucide-react";
+import { Plus, Menu, X } from "lucide-react";
 import { Brand } from "./ui/Common";
 import { navigate, usePath } from "./navigation";
 import Rsvp from "./guests/Rsvp";
@@ -17,116 +8,81 @@ import EventStudio from "./pages/EventStudio";
 import StudioHome from "./pages/StudioHome";
 export default function App() {
   const path = usePath(),
-    [mobile, setMobile] = useState(false);
+    [menu, setMenu] = useState(false);
   useEffect(() => {
-    setMobile(false);
+    setMenu(false);
   }, [path]);
   const invite = path.match(/^\/r\/([\da-f]{32})$/);
   if (invite) return <Rsvp id={invite[1]} />;
   const match = path.match(/^\/events\/([\da-f]{32})(\/guests)?$/);
-  const library = path === "/events",
-    guestsOpen = !!match?.[2];
-  const page = library ? "My events" : guestsOpen ? "Guest list" : "Studio";
-  function nav(path) {
-    setMobile(false);
-    navigate(path);
-  }
   return (
-    <div className="shell">
-      {mobile && (
-        <button
-          className="scrim"
-          aria-label="Close navigation"
-          onClick={() => setMobile(false)}
-        />
-      )}
-      <aside className={"sidebar " + (mobile ? "opened" : "")}>
+    <div className="app">
+      <header className="navigation">
         <button
           className="brand-home"
-          onClick={() => nav("/")}
-          aria-label="StageeCrew studio"
+          onClick={() => navigate("/")}
+          aria-label="StageCrew home"
         >
           <Brand />
         </button>
-        <div className="side-label">WORKSPACE</div>
-        <nav>
+        <button
+          className="mobile-toggle"
+          aria-label="Toggle navigation"
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+        <nav className={menu ? "open" : ""}>
           <button
-            className={!library && !guestsOpen ? "selected" : ""}
-            onClick={() => nav(match ? "/events/" + match[1] : "/")}
+            aria-current={path === "/" ? "page" : undefined}
+            onClick={() => navigate("/")}
           >
-            <SlidersHorizontal />
-            Studio
+            The experience
           </button>
           <button
-            className={library ? "selected" : ""}
-            onClick={() => nav("/events")}
+            aria-current={path === "/events" ? "page" : undefined}
+            onClick={() => navigate("/events")}
           >
-            <FolderOpen />
             My events
           </button>
-          {match && (
-            <button
-              className={guestsOpen ? "selected" : ""}
-              onClick={() => nav("/events/" + match[1] + "/guests")}
-            >
-              <Users />
-              Guest list
-            </button>
-          )}
+          <button
+            className="nav-create"
+            onClick={() => {
+              if (path !== "/") {
+                navigate("/");
+                setTimeout(
+                  () =>
+                    document
+                      .getElementById("create-event")
+                      ?.scrollIntoView({ behavior: "smooth" }),
+                  100,
+                );
+              } else
+                document
+                  .getElementById("create-event")
+                  ?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
+            Create an event <Plus size={16} />
+          </button>
         </nav>
-        <button className="new-event" onClick={() => nav("/")}>
-          <Plus size={17} />
-          New event
-        </button>
-        <div className="side-bottom">
-          <span className="console-icon">
-            <Command size={17} />
-          </span>
-          <div>
-            <strong>Organizer workspace</strong>
-            <small>Saved in this browser</small>
-          </div>
-        </div>
-      </aside>
-      <main className="main">
-        <header className="topbar">
-          <div>
-            <button
-              className="mobile-menu iconbtn"
-              onClick={() => setMobile(!mobile)}
-              aria-label="Open navigation"
-            >
-              <Menu />
+      </header>
+      <main>
+        {path === "/" ? (
+          <StudioHome />
+        ) : path === "/events" ? (
+          <EventList />
+        ) : match ? (
+          <EventStudio key={match[1]} id={match[1]} guestsOpen={!!match[2]} />
+        ) : (
+          <section className="empty">
+            <h1>Page not found</h1>
+            <button className="primary" onClick={() => navigate("/")}>
+              Back to StageCrew
             </button>
-            <span className="workspace-label">Workspace</span>
-            <ChevronRight size={14} />
-            <strong>{page}</strong>
-          </div>
-          <span className="today">
-            <CalendarDays size={15} />
-            {new Date().toLocaleDateString("en-IN", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
-          </span>
-        </header>
-        <div className="content">
-          {library ? (
-            <EventList />
-          ) : match ? (
-            <EventStudio key={match[1]} id={match[1]} guestsOpen={guestsOpen} />
-          ) : path === "/" ? (
-            <StudioHome />
-          ) : (
-            <div className="empty">
-              <h1>Page not found</h1>
-              <button className="primary" onClick={() => navigate("/")}>
-                Open studio
-              </button>
-            </div>
-          )}
-        </div>
+          </section>
+        )}
       </main>
     </div>
   );

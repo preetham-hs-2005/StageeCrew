@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { CalendarDays, Check, MapPin, Ticket } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CalendarDays, Check, MapPin } from "lucide-react";
 import { api, eventDate } from "../api";
 import { Brand, Notice } from "../ui/Common";
-import { tilt, resetTilt } from "../ui/tilt";
-
 export default function Rsvp({ id }) {
   const token = location.hash.slice(1),
     [invite, setInvite] = useState(null),
@@ -28,74 +26,79 @@ export default function Rsvp({ id }) {
   return (
     <main
       className={
-        "rsvp-page reply-" +
-        (invite?.reply === "Going"
-          ? "going"
-          : invite?.reply === "Maybe"
-            ? "maybe"
-            : "waiting")
+        "invitation-page " + (invite?.reply === "Going" ? "accepted" : "")
       }
     >
-      <div className="rsvp-orbits" aria-hidden="true">
-        <i />
-        <i />
-        <i />
+      <header>
+        <Brand />
+        <span>SOMETHING GOOD IS COMING.</span>
+      </header>
+      <div className="invitation-layout">
+        <div className="invitation-message">
+          <span className="eyebrow">SAVE A LITTLE SPACE IN YOUR DAY</span>
+          <h1>
+            You’re
+            <br />
+            <em>on the list.</em>
+          </h1>
+          <div className="invitation-sculpture" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+        <section className="invitation-paper">
+          <div className="paper-stub">
+            <span>YOUR PERSONAL INVITATION</span>
+            <span>StageCrew</span>
+          </div>
+          {invite ? (
+            <>
+              <span className="eyebrow">{invite.kind}</span>
+              <h2>{invite.title}</h2>
+              <p>
+                <CalendarDays size={18} />
+                {eventDate(invite.date)} · {invite.time}
+              </p>
+              <p>
+                <MapPin size={18} />
+                {invite.location || "Venue to be confirmed"}
+              </p>
+              <div className="paper-rule" />
+              <h3>Will we see you there?</h3>
+              <div className="rsvp-options">
+                {["Going", "Maybe", "Can't go"].map((r) => (
+                  <button
+                    key={r}
+                    disabled={busy}
+                    aria-pressed={invite.reply === r}
+                    className={invite.reply === r ? "chosen" : ""}
+                    onClick={() => load(r)}
+                  >
+                    {invite.reply === r && <Check size={16} />} {r}
+                  </button>
+                ))}
+              </div>
+              <p className="reply-note" role="status">
+                {invite.reply === "Awaiting"
+                  ? "Your host would love to know."
+                  : "You’re all set. Come back here to change your reply."}
+              </p>
+            </>
+          ) : busy ? (
+            <p>Opening your invitation…</p>
+          ) : null}
+          <Notice>{error}</Notice>
+          <div className="paper-barcode" aria-hidden="true" />
+        </section>
       </div>
       {invite?.reply === "Going" && (
         <div className="confetti" aria-hidden="true">
-          {Array.from({ length: 28 }, (_, i) => (
+          {Array.from({ length: 24 }, (_, i) => (
             <i key={i} style={{ "--i": i }} />
           ))}
         </div>
       )}
-      <Brand />
-      <section
-        className="ticket dimensional"
-        onPointerMove={tilt}
-        onPointerLeave={resetTilt}
-      >
-        <div className="ticket-top">
-          <Ticket size={28} />
-          <span>PERSONAL INVITATION</span>
-        </div>
-        {invite ? (
-          <>
-            <p className="eyebrow">{invite.kind}</p>
-            <h1>{invite.title}</h1>
-            <p>
-              <CalendarDays size={17} />
-              {eventDate(invite.date)} {invite.time && " · " + invite.time}
-            </p>
-            <p>
-              <MapPin size={17} />
-              {invite.location || "Venue to be confirmed"}
-            </p>
-            <div className="ticket-tear" />
-            <h2>Can you make it?</h2>
-            <div className="rsvp-options">
-              {["Going", "Maybe", "Can't go"].map((r) => (
-                <button
-                  key={r}
-                  disabled={busy}
-                  aria-pressed={invite.reply === r}
-                  className={invite.reply === r ? "chosen" : ""}
-                  onClick={() => load(r)}
-                >
-                  {invite.reply === r && <Check size={16} />} {r}
-                </button>
-              ))}
-            </div>
-            <span className="reply-note" role="status">
-              {invite.reply === "Awaiting"
-                ? "Choose a response to let the organizer know."
-                : "Response saved. Reopen this link to change it."}
-            </span>
-          </>
-        ) : busy ? (
-          <p>Opening your invitation…</p>
-        ) : null}
-        <Notice>{error}</Notice>
-      </section>
     </main>
   );
 }
