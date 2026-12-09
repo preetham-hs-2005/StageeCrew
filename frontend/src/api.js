@@ -1,17 +1,11 @@
-import { initializeApp } from "@firebase/app";
-import { getAuth, signInAnonymously } from "@firebase/auth";
-import config from "./firebase-config.json";
-
-const auth = getAuth(initializeApp(config));
-let session;
+import { auth } from "./auth";
 
 async function organizer() {
   await auth.authStateReady();
   if (auth.currentUser) return auth.currentUser;
-  session ??= signInAnonymously(auth).finally(() => {
-    session = null;
-  });
-  return (await session).user;
+  const error = new Error("Sign in to access your StageCrew events.");
+  error.status = 401;
+  throw error;
 }
 
 export async function api(path, body, guest = false) {

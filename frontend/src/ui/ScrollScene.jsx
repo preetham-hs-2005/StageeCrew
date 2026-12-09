@@ -40,8 +40,10 @@ function cardShape() {
   s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
   return s;
 }
-export default function ScrollScene({ progress }) {
+export default function ScrollScene({ progress, paused }) {
   const ref = useRef(null);
+  const motionPaused = useRef(paused);
+  motionPaused.current = paused;
   useEffect(() => {
     const el = ref.current;
     let renderer;
@@ -209,11 +211,13 @@ export default function ScrollScene({ progress }) {
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
+    let elapsed = 0;
     function draw(ms) {
       frame = requestAnimationFrame(draw);
       const dt = Math.min((ms - last) / 1000, 0.06);
       last = ms;
       if (!visible || document.hidden) return;
+      if (!motionPaused.current && !reduced.matches) elapsed += dt;
       const blend = reduced.matches ? 1 : 1 - Math.exp(-dt * 9);
       current = THREE.MathUtils.lerp(current, progress.current, blend);
       const p = Math.min(current * 3, 2.9999),
@@ -235,7 +239,7 @@ export default function ScrollScene({ progress }) {
           );
         }
         if (!reduced.matches)
-          obj.position.y += Math.sin(ms * 0.00065 + i) * 0.045;
+          obj.position.y += Math.sin(elapsed * 0.65 + i) * 0.045;
       });
       root.rotation.y = yaw + pointer * 0.08 + (current - 0.5) * 0.38;
       root.rotation.z = -0.07 + current * 0.12;

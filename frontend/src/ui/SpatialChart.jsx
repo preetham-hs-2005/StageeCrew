@@ -134,10 +134,18 @@ export default function SpatialChart({
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     el.addEventListener("pointerleave", leave);
-    let last = 0;
+    let last = 0,
+      visible = true;
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    });
+    visibility.observe(el);
     function draw(ms) {
       frame = requestAnimationFrame(draw);
-      if (document.hidden) return;
+      if (document.hidden || !visible) {
+        last = ms;
+        return;
+      }
       const blend = reduced.matches ? 1 : Math.min(((ms - last) / 1000) * 9, 1);
       last = ms;
       group.rotation.y += (rotation - group.rotation.y) * blend;
@@ -167,6 +175,7 @@ export default function SpatialChart({
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      visibility.disconnect();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointerup", up);

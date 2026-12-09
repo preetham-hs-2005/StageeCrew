@@ -21,7 +21,8 @@ try {
                     "--update-env-vars=GOOGLE_CLOUD_PROJECT=$projectId", "--quiet")
         Invoke-Checked gcloud (@("functions", "deploy", "stageecrew-api", "--entry-point=api",
             "--trigger-http", "--allow-unauthenticated", "--memory=512Mi", "--timeout=60s",
-            "--max-instances=6") + $common)
+            "--max-instances=6", "--update-secrets=RESEND_API_KEY=RESEND_API_KEY:latest",
+            "--update-env-vars=PUBLIC_URL=https://stagecrew.tech,INVITE_FROM=StageCrew <invites@stagecrew.tech>") + $common)
         Invoke-Checked gcloud (@("functions", "deploy", "stageecrew-planner", "--entry-point=plan_job",
             "--trigger-location=$region", "--trigger-service-account=$runtimeAccount",
             "--trigger-event-filters=type=google.cloud.firestore.document.v1.created,database=(default)",

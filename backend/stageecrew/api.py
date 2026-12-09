@@ -1,4 +1,4 @@
-"""Organizer routes authenticate anonymous Firebase users; guest routes use private links."""
+"""Organizer routes authenticate Firebase accounts; guest routes use private links."""
 
 import re
 from datetime import UTC, datetime, timedelta
@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from firebase_admin import auth
 from flask import Flask, g, jsonify, request
+from google.api_core.exceptions import AlreadyExists
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 from pydantic import ValidationError
@@ -18,7 +19,7 @@ from werkzeug.exceptions import (
 
 from . import delivery, guests
 from .jobs import enqueue, local_dispatch
-from .models import EventBrief
+from .models import EventBrief, UserProfile
 from .store import db, event_ref, job_ref
 
 app = Flask(__name__)
@@ -39,9 +40,13 @@ def authenticate():
     token = request.headers.get("Authorization", "").removeprefix("Bearer ")
     db()
     try:
-        g.uid = auth.verify_id_token(token)["uid"]
+        claims = auth.verify_id_token(token)
+        if claims.get("firebase", {}).get("sign_in_provider") == "anonymous":
+            raise Unauthorized("Sign in with a StageCrew account to continue.")
+        g.uid = claims["uid"]
+        g.email = claims.get("email", "")
     except (ValueError, auth.InvalidIdTokenError) as exc:
-        raise Unauthorized("Your organizer session expired. Reload to reconnect.") from exc
+        raise Unauthorized("Your organizer session expired. Sign in again to reconnect.") from exc
 
 
 @app.after_request
@@ -65,13 +70,36 @@ def input_error(error):
 def owned(event_id):
     snapshot = event_ref(event_id).get()
     if not snapshot.exists or snapshot.get("owner") != g.uid:
-        raise NotFound("Event not found in this browser’s workspace.")
+        raise NotFound("Event not found in your account.")
     return snapshot
 
 
 @app.get("/api/health")
 def health():
     return {"service": "StageCrew", "status": "ok"}
+
+
+@app.route("/api/profile", methods=["GET", "POST"])
+def profile():
+    ref = db().collection("users").document(g.uid)
+    if request.method == "POST":
+        values = UserProfile.model_validate(payload()).model_dump()
+        values.update({"email": g.email, "updated_at": firestore.SERVER_TIMESTAMP})
+        try:
+            ref.create({**values, "created_at": firestore.SERVER_TIMESTAMP})
+        except AlreadyExists:
+            ref.update(values)
+    return {"profile": ref.get().to_dict() or {"email": g.email}}
+
+
+@firestore.transactional
+def read_event(transaction, event_id, uid):
+    snapshot = event_ref(event_id).get(transaction=transaction)
+    if not snapshot.exists or snapshot.get("owner") != uid:
+        raise NotFound("Event not found in your account.")
+    event = snapshot.to_dict()
+    job = job_ref(event["active_job"]).get(transaction=transaction).to_dict()
+    return event, job
 
 
 @app.route("/api/events", methods=["POST", "GET"])
@@ -101,9 +129,7 @@ def events():
 
 @app.get("/api/events/<event_id>")
 def get_event(event_id):
-    snapshot = owned(event_id)
-    event = snapshot.to_dict()
-    job = job_ref(event["active_job"]).get().to_dict()
+    event, job = read_event(db().transaction(), event_id, g.uid)
     fields = ("kind", "status", "role", "trace", "error", "confirmed_only")
     stalled = job["status"] in {"queued", "running"} and job["created_at"] < datetime.now(
         UTC

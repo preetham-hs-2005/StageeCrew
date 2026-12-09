@@ -11,7 +11,7 @@ from werkzeug.exceptions import Conflict, NotFound, ServiceUnavailable, TooManyR
 from .guests import arrival_time
 from .store import db
 
-PUBLIC_URL = os.getenv("PUBLIC_URL", "https://stageecrew.web.app").rstrip("/")
+PUBLIC_URL = os.getenv("PUBLIC_URL", "https://stagecrew.tech").rstrip("/")
 
 
 def ready():

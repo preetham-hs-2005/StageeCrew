@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-09",
+  "origin": "https://stagecrew.tech",
+  "checks": {
+    "registeredAccountCreated": true,
+    "wrongPasswordRejected": true,
+    "refreshRequiresSignIn": true,
+    "reLoginRestoresOwnedEvent": true,
+    "sameAccountInFreshSession": true,
+    "guestRSVPWithoutAccount": true,
+    "repeatedRSVPUpdatesSameRecord": true,
+    "confirmedHeadcountReplanPreservesInvite": true,
+    "accountIsolation": true,
+    "invalidInvitationRejected": true,
+    "mobileFits": true,
+    "skipLinkWorks": true,
+    "storage": {
+      "localStorageKeys": [],
+      "sessionStorageKeys": []
+    }
+  }
+}

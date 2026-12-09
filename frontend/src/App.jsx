@@ -6,17 +6,41 @@ import Rsvp from "./guests/Rsvp";
 import EventList from "./pages/EventList";
 import EventStudio from "./pages/EventStudio";
 import StudioHome from "./pages/StudioHome";
+import AuthPage from "./pages/AuthPage";
+import { useAccount, logoutAccount } from "./auth";
 export default function App() {
   const path = usePath(),
     [menu, setMenu] = useState(false);
+  const { user, ready } = useAccount();
   useEffect(() => {
     setMenu(false);
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, [path]);
+  useEffect(() => {
+    const title =
+      path === "/login"
+        ? "Sign in"
+        : path === "/register"
+          ? "Create account"
+          : path === "/reset-password"
+            ? "Reset password"
+            : path === "/events"
+              ? "My events"
+              : path.startsWith("/r/")
+                ? "Your invitation"
+                : path.startsWith("/events/")
+                  ? "Event workspace"
+                  : "AI event planner";
+    document.title = title + " | StageCrew";
   }, [path]);
   const invite = path.match(/^\/r\/([\da-f]{32})$/);
   if (invite) return <Rsvp id={invite[1]} />;
   const match = path.match(/^\/events\/([\da-f]{32})(\/guests)?$/);
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <header className="navigation">
         <button
           className="brand-home"
@@ -46,6 +70,24 @@ export default function App() {
           >
             My events
           </button>
+          {user ? (
+            <button
+              className="account-button"
+              onClick={async () => {
+                await logoutAccount();
+                navigate("/login");
+              }}
+            >
+              Sign out
+            </button>
+          ) : (
+            <button
+              className="account-button"
+              onClick={() => navigate("/login")}
+            >
+              Sign in
+            </button>
+          )}
           <button
             className="nav-create"
             onClick={() => {
@@ -68,9 +110,26 @@ export default function App() {
           </button>
         </nav>
       </header>
-      <main>
-        {path === "/" ? (
-          <StudioHome />
+      <main id="main-content" tabIndex={-1}>
+        {["/login", "/register", "/reset-password"].includes(path) ? (
+          <AuthPage
+            key={path}
+            mode={
+              path === "/register"
+                ? "register"
+                : path === "/reset-password"
+                  ? "reset"
+                  : "login"
+            }
+          />
+        ) : path === "/" ? (
+          <StudioHome user={user} />
+        ) : !ready ? (
+          <div className="empty" role="status">
+            Connecting your account…
+          </div>
+        ) : (path === "/events" || match) && !user ? (
+          <AuthPage returnTo={path} />
         ) : path === "/events" ? (
           <EventList />
         ) : match ? (

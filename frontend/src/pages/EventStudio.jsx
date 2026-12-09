@@ -29,6 +29,10 @@ export default function EventStudio({ id, guestsOpen }) {
     let live = true,
       timer;
     async function poll() {
+      if (document.hidden) {
+        timer = setTimeout(poll, 5000);
+        return;
+      }
       let delay = 2500;
       try {
         const e = await api(url);
@@ -50,7 +54,9 @@ export default function EventStudio({ id, guestsOpen }) {
   useEffect(() => {
     if (!guestsOpen) return;
     refreshGuests();
-    const interval = setInterval(refreshGuests, 5000);
+    const interval = setInterval(() => {
+      if (!document.hidden) refreshGuests();
+    }, 5000);
     return () => clearInterval(interval);
   }, [guestsOpen, refreshGuests]);
   async function run(answers, confirmed = false) {
@@ -138,7 +144,8 @@ export default function EventStudio({ id, guestsOpen }) {
               )}
               {!running &&
                 job.status === "done" &&
-                job.kind === "interview" && (
+                job.kind === "interview" &&
+                Array.isArray(event.questions) && (
                   <InterviewForm
                     key={id}
                     event={event}

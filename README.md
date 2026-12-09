@@ -1,68 +1,120 @@
 # StageCrew
 
-StageCrew is an AI event production studio. An organizer opens the site, answers questions about the event, watches three agents prepare and review a plan, and shares personal RSVP links. The browser keeps the organizer session across refreshes.
+**An AI event planner that turns a brief into a reviewed schedule, budget and checklist, then brings the guests together.**
 
-**[Open the deployed studio](https://stageecrew.web.app)**
+[Open StageCrew](https://stagecrew.tech) · [Architecture](docs/ARCHITECTURE.md) · [Setup and deployment](docs/DEPLOYMENT.md) · [Submission criteria review](docs/SUBMISSION_REVIEW.md) · [Test evidence](docs/VALIDATION.md)
 
-The home page is a scroll-driven story. A pinned Three.js scene separates, orbits and reunites event passes as the organizer moves through the idea, the three-agent workflow, the budget and invitations. The event workspace, library and guest invitation use a shared light interface. The budget and guest dashboard include selectable 3D allocation charts. Reduced-motion settings are respected.
+![StageCrew home page with scroll-driven 3D event passes](docs/screenshots/home.png)
 
-## Try the judge’s flow
+## What it does
 
-1. Create a workshop for 60 guests with a ₹15,000 budget. Give it a name, date and venue.
-2. Answer Mastermind’s four or five follow-up questions. For a concrete budget example, specify a ₹4,000 room and lunch at ₹80 per guest.
-3. Open the schedule, budget, checklist and review. The budget shows quantities, unit costs, essential costs, confirmed or estimated prices, and remaining funds. For the room and lunch alone, ₹6,200 remains.
-4. Open **Guest list**, enter an email address, and choose **Prepare personal links**. Open the personal link in another browser or on a phone. Change the reply from Going to Maybe and watch the organizer’s totals update.
-5. Change the reply back to Going and choose **Replan for confirmed**. The crew works from the confirmed headcount and keeps the original estimate and guest links.
+StageCrew addresses **The Agent Trio — AI Event Planner**. The organizer supplies the event type, date, budget and expected guest count. Mastermind asks four or five follow-up questions, then three separate Google ADK agents use Gemini to prepare and review the plan.
 
-**Email delivery.** The portal uses Resend to send individual invitations from invites@stagecrew.tech. The API key is bound to the API function through Google Secret Manager. Each invitation has its own RSVP link and delivery state.
+| Agent | Responsibility | Visible output |
+| --- | --- | --- |
+| Mastermind | Understand the answers and assign the schedule, budget and checklist work. | Follow-up questions and assignments in the activity trace. |
+| Workhorse | Produce the plan and revise it when review finds a problem. | Schedule, itemized costs, owners and deadlines. |
+| Devil’s Advocate | Compare the draft with the brief, answers and independent checks. | Findings, a request for revision and the final review. |
 
-## How the crew works
+Python independently checks budget arithmetic and overlapping programme slots. The reviewer can send the draft back for one revision and check it again. Findings that remain are visible to the organizer.
 
-| Role | Responsibility |
+## Accounts and cloud data
+
+Organizers register and sign in with Firebase email/password authentication. The same account can open its events on another device.
+
+- Firebase Authentication manages credentials.
+- Firestore stores the user profile, event briefs, answers, planning jobs, results, guest lists, delivery states and RSVPs.
+- The API verifies the Firebase ID token and checks event ownership on every organizer request.
+- The browser keeps the active sign-in and rendered data in memory. Application records and sign-in tokens are never written by the app to localStorage or sessionStorage.
+- Refreshing or closing the page ends the sign-in. Signing in again restores the account’s Firestore events.
+- Guests use a personal invitation link to submit or change their RSVP without an account.
+
+![Registration with Firebase Authentication](docs/screenshots/register.png)
+
+## Try the complete flow
+
+1. Open [stagecrew.tech](https://stagecrew.tech) and create an account.
+2. Create a workshop for **60 guests** with a **₹15,000 budget**, a date and a venue.
+3. Answer Mastermind’s questions. For a concrete example, specify a **₹4,000 room** and **₹80 lunch per person**.
+4. Inspect the schedule, budget, checklist and review. The room and lunch cost ₹8,800, leaving ₹6,200 for other needs before further allocations.
+5. Open **Guest list**, paste email addresses and prepare personal invitation links.
+6. Choose **Send pending invites**. Resend sends individual emails from **invites@stagecrew.tech**.
+7. Open a guest’s link on another device and choose **Going**, **Maybe** or **Can’t go**. The organizer’s dashboard updates.
+8. Choose **Replan for confirmed** to run the crew with the Going count. The original guest estimate and existing RSVP links remain available.
+
+The scroll-driven home scene separates, orbits and reunites event passes as the story progresses. Chapter controls, a motion pause button and reduced-motion support provide alternative ways to use it.
+
+## Plan and coordinate
+
+### Budget with traceable arithmetic
+
+Every item has a quantity, unit cost, essential/optional flag and confirmed/estimated basis. Python calculates money in paise before displaying rupees. Negative balances remain visible.
+
+![Itemized budget and selectable 3D allocation chart](docs/screenshots/budget.png)
+
+### Independent review
+
+The review tab shows the reviewer’s conclusion, remaining issues, assumptions and activity history. This records the actual agent work.
+
+![Reviewer findings and assumptions](docs/screenshots/review.png)
+
+### Invitations and live attendance
+
+Each guest has an independent delivery state and current reply. Duplicate imports preserve the existing guest’s token and response. Failed sends can be retried. A provider idempotency key protects retries from duplicate email delivery.
+
+![Guest dashboard with current responses and invitation controls](docs/screenshots/guest-dashboard.png)
+
+<img src="docs/screenshots/mobile-rsvp.png" alt="A guest submits an RSVP on a mobile phone" width="350">
+
+## Technology
+
+| Layer | Implementation |
 | --- | --- |
-| Mastermind | Reads the brief, interviews the organizer, then assigns the schedule, budget and checklist work. |
-| Workhorse | Produces structured event data and revises a draft when the reviewer flags issues. |
-| Devil’s Advocate | Compares the plan to the answers, headcount, timing and computed totals. Reviews the revised draft once and exposes any remaining findings. |
-
-Each role runs as a Google ADK `LlmAgent` backed by Gemini on Vertex AI. Pydantic validates model responses. Python calculates budget amounts in paise, detects overlapping programme slots and flags overspending independently of Gemini. Firestore records real agent handoffs. The activity panel follows those recorded states.
+| Frontend | React, Vite, Three.js and accessible HTML controls |
+| Agent framework | Three Google ADK LlmAgent roles with Gemini on Vertex AI |
+| Backend | Python, Flask HTTP routes, Pydantic contracts |
+| Local server | Uvicorn with an ASGI wrapper around the same API |
+| Accounts | Firebase Authentication, email/password, memory-only persistence |
+| Database | Cloud Firestore |
+| Hosting | Firebase Hosting with the custom domain stagecrew.tech |
+| Background work | A Firestore-triggered second-generation Python Cloud Function |
+| Email | Resend with the server key in Google Secret Manager |
 
 ## Repository layout
 
 ```text
 backend/
-  main.py                HTTP and Firestore Cloud Function entry points
-  local.py               Uvicorn entry point for local development
+  main.py                    Cloud Function entry points
+  local.py                   Uvicorn entry point
   stageecrew/
-    api.py               Organizer and guest HTTP endpoints
-    jobs.py              Queueing, concurrency checks and local dispatch
-    workflow.py          Agent handoffs, revision loop and result persistence
-    agents.py            ADK roles, instructions and Gemini calls
-    models.py            Typed event and plan contracts
-    budget.py            Independent money and schedule checks
-    guests.py            Guest import and private invitation lookup
-    delivery.py          Optional email sender and idempotent send handling
-    store.py             Firebase Admin and Firestore references
+    api.py                   HTTP routes, identity and ownership checks
+    agents.py                ADK roles, Gemini calls and response validation
+    models.py                Typed intake, profile and plan contracts
+    jobs.py                  Run creation, concurrency guard and local dispatch
+    workflow.py              Review/revision loop and persisted progress
+    budget.py                Independent money and timing checks
+    guests.py                Guest import and private invitation lookup
+    delivery.py              Email composition, send leasing and retries
+    store.py                 Firebase Admin and Firestore references
 frontend/src/
-  pages/                 Organizer studio and event library
-  planning/              Intake, follow-up questions, plan and review
-  guests/                Host guest list and mobile RSVP page
-  ui/                    Shared controls, scroll-driven scene and allocation charts
-scripts/                 Deployment and opt-in live verification
-tests/                   Offline regression tests
+  auth.js                    Firebase Auth with in-memory persistence
+  api.js                     Authenticated and guest API client
+  pages/                     Registration, login, home, events and workspace
+  planning/                  Intake, interview, schedule, budget and review
+  guests/                    Organizer guest dashboard and public RSVP page
+  ui/                        Shared controls and Three.js scenes
+tests/                       Offline regression tests
+scripts/                     Deployment, live smoke test and UI accessibility scan
+docs/                        Architecture, deployment, review and test evidence
+  screenshots/               Screenshots captured from the deployed custom domain
+.github/workflows/ci.yml      Backend checks and frontend build on push/PR
 ```
 
-## Runtime and data boundaries
-
-Firebase Hosting serves the React/Vite frontend and routes `/api/**` to the Python API Cloud Function. Firebase anonymous authentication identifies each organizer without a sign-in screen. Clearing browser storage or opening a different browser creates a separate workspace.
-
-- **Events** hold the original brief, follow-up answers, active job and latest plan.
-- **Jobs** hold an immutable input snapshot, progress trace and final output. A Firestore creation event starts the private planner function. Reloading the browser reconnects to the run. A transaction prevents a superseded job from overwriting a newer event plan.
-- **Guests** belong to an event. Reimporting an address preserves its invitation token and RSVP. Each guest link contains a random token in the URL fragment. The guest endpoint returns that event’s invitation details and that guest’s current reply.
-- **Access** is checked in the API. Browser clients have no direct Firestore access. Gemini calls use the runtime service account. The committed Firebase web config identifies the public browser app.
+The established Google Cloud project ID and function names use `stageecrew`. The application’s public name and primary domain are **StageCrew** and **stagecrew.tech**.
 
 ## Run locally
 
-Use Python 3.12, Node.js 22.12+ or 24, and a Google Cloud account with access to the project’s Firestore and Vertex AI resources. The Vite development server forwards `/api` to Uvicorn. Local development against the configured project creates real event records and uses Gemini.
+Use Python 3.12, Node.js 24 and an account with Firestore and Vertex AI access to the configured project. Local runs use real cloud data and Gemini.
 
 ```powershell
 gcloud auth application-default login
@@ -79,22 +131,33 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-## Deploy and verify
+Use your StageCrew account on the local UI. Add localhost to Firebase Auth’s authorized domains when deploying a separate project. See [deployment details](docs/DEPLOYMENT.md) for project configuration and the email secret.
 
-The established project is `stageecrew`, with Firebase Hosting, anonymous auth, Firestore Native in `us-central1`, two second-generation Python Cloud Functions, and Vertex AI. Use an account with deployment access for both CLIs. The runtime service account has Firestore and Vertex AI access. Eventarc can invoke the private worker.
+## Verify
 
 ```powershell
-./scripts/deploy.ps1
 .venv/Scripts/python -m pytest -q
+uv tool run ruff check backend tests scripts
+uv tool run ruff format --check backend tests scripts
 npm --prefix frontend run build
+npm --prefix frontend audit --audit-level=high
 ```
 
-The optional live test creates a test event and uses Gemini. It exercises the deployed interview, drafting and review, rupee arithmetic, duplicate guest import, changed RSVP, guest-list isolation, invalid links and confirmed-headcount replanning. Its test email address receives no message.
+The live test creates temporary QA accounts and real Firestore test events, calls Gemini, checks same-account persistence in a fresh session, verifies account isolation and changes a guest reply. Email sending is opt-in.
 
 ```powershell
-.venv/Scripts/python scripts/smoke.py --replan
+.venv/Scripts/python scripts/smoke.py --url https://stagecrew.tech --replan
+# Sends one real invitation to the address you supply.
+.venv/Scripts/python scripts/smoke.py --url https://stagecrew.tech --send-test-to your-address@example.com
 ```
 
-### Email delivery
+See [the validation record](docs/VALIDATION.md) for the checks actually run and [the submission review](docs/SUBMISSION_REVIEW.md) for coverage of the six evaluation parameters.
 
-The deployed API uses the Secret Manager binding `RESEND_API_KEY` and sender `INVITE_FROM=StageCrew <invites@stagecrew.tech>`. Each recipient has an independent delivery status and a stable provider idempotency key. “Sent” means Resend accepted the message. The guest’s RSVP is tracked separately. Organizer ownership is checked before each send. The API bounds delivery requests to 1,000 per organizer per day.
+## Current boundaries
+
+- Costs are planning estimates unless the organizer supplies a confirmed price. Vendor booking and payment are outside this application.
+- Agent review is bounded to one revision. Open issues remain visible.
+- Times use the venue’s local day in 24-hour format.
+- Account sessions intentionally end on refresh. The event data remains in Firestore.
+- Earlier events owned by anonymous identities need an explicit ownership migration to appear under a registered account. They are never assigned to a different user automatically.
+- Email **Sent** means Resend accepted the message. Inbox placement and delivery receipts are separate from RSVP state.

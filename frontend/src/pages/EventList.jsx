@@ -25,7 +25,7 @@ export default function EventList() {
             <br />
             <em>Taking shape.</em>
           </h1>
-          <p>Your events are saved in this browser.</p>
+          <p>Your events are saved to your account in Firestore.</p>
         </div>
         <button className="primary" onClick={() => navigate("/")}>
           Make another plan <Plus size={17} />

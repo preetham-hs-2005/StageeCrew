@@ -90,7 +90,7 @@ export default function Guests({ event, rows, refresh, replan, busy }) {
                   item,
                   amount,
                 }))}
-                format={(n) => String(n) + " guests"}
+                format={(n) => String(n) + (n === 1 ? " guest" : " guests")}
                 label="Live guest response distribution"
               />
             </Suspense>

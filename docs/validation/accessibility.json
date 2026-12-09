@@ -1,0 +1,206 @@
+[
+  {
+    "screen": "login",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:01.039Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 20,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "screen": "register",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:01.097Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 20,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "screen": "password-reset",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:01.157Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 20,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "screen": "library",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:03.046Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 17,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "screen": "plan-schedule",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:03.948Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 17,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "screen": "plan-budget",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:04.085Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 17,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "screen": "plan-checklist",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:04.220Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 19,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "screen": "plan-review",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:04.342Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 20,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 2
+      }
+    ]
+  },
+  {
+    "screen": "guests",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:05.319Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 23,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ]
+  },
+  {
+    "screen": "invitation",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:07.993Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "passedRules": 17,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ]
+  },
+  {
+    "screen": "home",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:08.171Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "passedRules": 20,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 10
+      }
+    ]
+  },
+  {
+    "screen": "home",
+    "origin": "https://stagecrew.tech",
+    "checkedAt": "2026-12-09T06:45:08.421Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "passedRules": 20,
+    "violations": [],
+    "needsManualReview": [
+      {
+        "id": "color-contrast",
+        "nodes": 9
+      }
+    ]
+  }
+]

@@ -1,13 +1,15 @@
-"""Exercise the deployed app using disposable anonymous organizers and a test guest.
+"""Exercise the deployed app using registered QA organizers and a test guest.
 
 Run manually from the repository root. This creates one event and runs real Gemini jobs.
-The test never requests email delivery.
+Email delivery is requested only with the explicit --send-test-to option.
 """
 
 import argparse
 import json
+import secrets
 import time
 from pathlib import Path
+from uuid import uuid4
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -20,7 +22,7 @@ def check(condition, message):
 
 
 class Browser:
-    def __init__(self, url, key):
+    def __init__(self, url, key, credentials=None):
         self.api = url.rstrip("/") + "/api"
         self.session = requests.Session()
         self.session.mount(
@@ -34,10 +36,19 @@ class Browser:
                 )
             ),
         )
+        self.credentials = credentials or (
+            f"qa-{uuid4().hex}@example.com",
+            secrets.token_urlsafe(24),
+        )
+        action = "signInWithPassword" if credentials else "signUp"
         account = requests.post(
-            "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
+            f"https://identitytoolkit.googleapis.com/v1/accounts:{action}",
             params={"key": key},
-            json={"returnSecureToken": True},
+            json={
+                "returnSecureToken": True,
+                "email": self.credentials[0],
+                "password": self.credentials[1],
+            },
             timeout=25,
         )
         account.raise_for_status()
@@ -68,13 +79,14 @@ class Browser:
         raise TimeoutError("The planning run did not finish.")
 
 
-def run(url, replan):
+def run(url, replan, send_test_to=None):
     key = json.loads(
         (Path(__file__).resolve().parents[1] / "frontend/src/firebase-config.json").read_text(
             encoding="utf-8-sig"
         )
     )["apiKey"]
     host = Browser(url, key)
+    host.request("POST", "/profile", {"display_name": "QA event organizer"})
     brief = {
         "title": "Campus design workshop",
         "kind": "Workshop",
@@ -87,6 +99,11 @@ def run(url, replan):
     event_id = host.request("POST", "/events", brief)["id"]
     path = "/events/" + event_id
     event = host.wait(path)
+    returning = Browser(url, key, host.credentials)
+    check(
+        any(item["id"] == event_id for item in returning.request("GET", "/events")["events"]),
+        "The same account could not reopen its Firestore event in a fresh session.",
+    )
     check(4 <= len(event["questions"]) <= 5, "Expected four or five questions.")
     answer = (
         "The room is booked for ₹4,000, 09:00–15:00, with a projector and two volunteers. "
@@ -105,10 +122,16 @@ def run(url, replan):
         "Budget did not reconcile.",
     )
     check(result["plan"]["schedule"] and result["plan"]["checklist"], "Missing planning output.")
-    people = host.request(
-        "POST", path + "/guests", {"emails": "demo@example.com, DEMO@example.com"}
-    )["guests"]
+    address = send_test_to or "demo@example.com"
+    people = host.request("POST", path + "/guests", {"emails": f"{address}, {address.upper()}"})[
+        "guests"
+    ]
     check(len(people) == 1 and people[0]["status"] == "Unsent", "Guest import was not unique.")
+    if send_test_to:
+        host.request("POST", path + "/guests/" + people[0]["id"] + "/send", {})
+        sent = host.request("GET", path + "/guests")["guests"][0]
+        check(sent["status"] == "Sent", "The email provider did not accept the invitation.")
+        print("Test invitation accepted by the email provider.", flush=True)
     token = people[0]["token"]
     guest_api = host.api + "/r/" + event_id
     for reply in ("Going", "Maybe", "Going"):
@@ -144,12 +167,16 @@ def run(url, replan):
             host.request("GET", path + "/guests")["guests"][0]["token"] == token,
             "Replan invalidated the invitation.",
         )
-    print("Passed deployed planning, budget, guest isolation and RSVP checks.", flush=True)
+    print(
+        "Passed account sign-in, Firestore persistence, planning, budget, guest isolation and RSVP checks.",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--url", default="https://stageecrew.web.app")
+    parser.add_argument("--url", default="https://stagecrew.tech")
     parser.add_argument("--replan", action="store_true")
+    parser.add_argument("--send-test-to", help="Send one real invitation to this address.")
     args = parser.parse_args()
-    run(args.url, args.replan)
+    run(args.url, args.replan, args.send_test_to)

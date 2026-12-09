@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { ChevronDown, MoveDown, Sparkles } from "lucide-react";
+import { MoveDown, Sparkles } from "lucide-react";
 import { BriefForm } from "../planning/Intake";
 import { Notice } from "../ui/Common";
 import { api } from "../api";
@@ -53,10 +53,11 @@ const chapters = [
     body: "Personal invitations. One-tap RSVPs. A guest list that keeps up with every yes, maybe and change of plan.",
   },
 ];
-export default function StudioHome() {
+export default function StudioHome({ user }) {
   const track = useRef(null),
     progress = useRef(0);
   const [chapter, setChapter] = useState(0),
+    [paused, setPaused] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   useEffect(() => {
@@ -90,13 +91,11 @@ export default function StudioHome() {
     }
   }
   function start() {
-    document
-      .getElementById("create-event")
-      .scrollIntoView({
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
+    document.getElementById("create-event").scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   }
   return (
     <>
@@ -118,7 +117,7 @@ export default function StudioHome() {
           </div>
           <div className="story-visual">
             <Suspense fallback={<div className="scene-fallback" />}>
-              <ScrollScene progress={progress} />
+              <ScrollScene progress={progress} paused={paused} />
             </Suspense>
           </div>
           <div className="story-bottom">
@@ -143,13 +142,22 @@ export default function StudioHome() {
                       top:
                         track.current.offsetTop +
                         ((track.current.offsetHeight - innerHeight) * i) / 3,
-                      behavior: "smooth",
+                      behavior: matchMedia("(prefers-reduced-motion: reduce)")
+                        .matches
+                        ? "instant"
+                        : "smooth",
                     })
                   }
                 />
               ))}
             </div>
-            <span className="story-wordmark">StageCrew®</span>
+            <button
+              className="motion-control"
+              aria-pressed={paused}
+              onClick={() => setPaused(!paused)}
+            >
+              {paused ? "Resume motion" : "Pause motion"}
+            </button>
           </div>
         </div>
       </section>
@@ -176,7 +184,24 @@ export default function StudioHome() {
         </div>
         <div className="create-form">
           <Notice>{error}</Notice>
-          <BriefForm busy={busy} onSubmit={create} />
+          {user ? (
+            <BriefForm busy={busy} onSubmit={create} />
+          ) : (
+            <section className="create-account-prompt">
+              <span className="eyebrow">A SPACE FOR YOUR NEXT EVENT</span>
+              <h3>Your crew is ready.</h3>
+              <p>
+                Create an account to save your plans and bring them with you on
+                every device.
+              </p>
+              <button className="primary" onClick={() => navigate("/register")}>
+                Create an account
+              </button>
+              <button className="text-link" onClick={() => navigate("/login")}>
+                Already a member? Sign in
+              </button>
+            </section>
+          )}
         </div>
       </section>
       <footer className="site-footer">

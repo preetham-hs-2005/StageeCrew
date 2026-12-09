@@ -6,9 +6,7 @@ export function Brand() {
       <span className="brand-symbol" aria-hidden="true">
         s<span>c</span>
       </span>
-      <span>
-        StageCrew<span className="brand-point">®</span>
-      </span>
+      <span>StageCrew</span>
     </span>
   );
 }
@@ -20,9 +18,14 @@ export function Notice({ children }) {
     </div>
   ) : null;
 }
-export function Primary({ busy, children, ...props }) {
+export function Primary({ busy, disabled, children, ...props }) {
   return (
-    <button className="primary" disabled={busy || props.disabled} {...props}>
+    <button
+      className="primary"
+      disabled={busy || disabled}
+      aria-busy={busy || undefined}
+      {...props}
+    >
       {busy ? <LoaderCircle className="spin" size={17} /> : null}
       {children}
     </button>
