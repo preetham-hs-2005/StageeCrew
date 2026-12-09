@@ -1,4 +1,3 @@
-import React from "react";
 import { TriangleAlert, LoaderCircle } from "lucide-react";
 export function Brand() {
   return (

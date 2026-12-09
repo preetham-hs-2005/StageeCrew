@@ -1,0 +1,208 @@
+/* StageCrew — a scroll-led editorial system with a functional planning workspace. */
+:root {
+  font:
+    16px/1.5 "DM Sans",
+    Arial,
+    sans-serif;
+  color: #202135;
+  background: #f5f5f8;
+  font-synthesis: none;
+  --ink: #202135;
+  --muted: #625f70;
+  --line: #dcdce6;
+  --accent: #4235ed;
+  --display: "DM Sans", Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #5a45ed;
+  outline-offset: 4px;
+}
+a {
+  color: #4235ed;
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+}
+em {
+  font-style: normal;
+  color: #5342f0;
+}
+svg {
+  flex-shrink: 0;
+}
+small,
+.subtle {
+  color: var(--muted);
+}
+small {
+  font-size: 0.8rem;
+}
+strong {
+  font-weight: 600;
+}
+.navigation {
+  height: 86px;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5.5vw;
+  background: #f5f5f8;
+  border-bottom: 1px solid #e4e3ed;
+}
+.navigation nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+.navigation nav button {
+  font-size: 0.85rem;
+}
+.navigation nav button[aria-current="page"] {
+  color: #5342f0;
+}
+.nav-create {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #202135;
+  border-radius: 99px;
+  color: #fff;
+  padding: 12px 18px;
+}
+.brand-home {
+  padding: 0;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+}
+.brand-point {
+  font-size: 0.8125rem;
+  vertical-align: top;
+  margin-left: 3px;
+}
+.brand-symbol {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.22em;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  background: #4235ed;
+  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  padding-right: 5px;
+}
+.brand-symbol > span {
+  color: #c8ff72;
+}
+.mobile-toggle {
+  display: none;
+}
+.eyebrow {
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #625f76;
+}
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #4235ed;
+  color: #fff;
+  padding: 15px 23px;
+  border-radius: 99px;
+  font-size: 0.86rem;
+  line-height: 1.3;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.primary:hover:enabled {
+  background: #3026b6;
+  transform: translateY(-2px);
+}
+.secondary,
+.iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid #d0d0de;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  background: white;
+}
+.secondary:hover:enabled,
+.iconbtn:hover {
+  border-color: #5c4bed;
+  color: #4235ed;
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px;
+  background: #fff2d5;
+  border: 1px solid #e7cb84;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: #74501c;
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

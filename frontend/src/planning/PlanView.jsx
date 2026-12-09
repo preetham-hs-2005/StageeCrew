@@ -128,28 +128,50 @@ export function PlanView({ result, brief, job }) {
             <h3>Devil’s Advocate</h3>
             <p>{result.review}</p>
             {result.feedback && (
-              <section className="feedback-record" aria-label="Review findings and responses">
+              <section
+                className="feedback-record"
+                aria-label="Review findings and responses"
+              >
                 <h4>Every finding, followed through</h4>
                 <p>
-                  {result.revision_count} revision{result.revision_count === 1 ? "" : "s"}
-                  {" · "}{result.review_history?.length || 1} independent review
+                  {result.revision_count} revision
+                  {result.revision_count === 1 ? "" : "s"}
+                  {" · "}
+                  {result.review_history?.length || 1} independent review
                   {result.review_history?.length === 1 ? "" : "s"}
                 </p>
                 {result.stop_reason === "revision_limit" && (
-                  <p role="status">The automatic revision limit was reached. The findings below still need attention.</p>
+                  <p role="status">
+                    The automatic revision limit was reached. The findings below
+                    still need attention.
+                  </p>
                 )}
                 {result.stop_reason === "needs_input" && (
-                  <p role="status">The remaining findings need organizer decisions or confirmed information.</p>
+                  <p role="status">
+                    The remaining findings need organizer decisions or confirmed
+                    information.
+                  </p>
                 )}
                 <ol>
                   {result.feedback.map((finding) => (
                     <li key={finding.id}>
-                      <strong>{finding.id} · {finding.issue}</strong>
+                      <strong>
+                        {finding.id} · {finding.issue}
+                      </strong>
                       <span className="feedback-status">
-                        {finding.status === "resolved" ? "Verified resolved" : finding.status === "needs_input" ? "Needs your input" : "Still open"}
+                        {finding.status === "resolved"
+                          ? "Verified resolved"
+                          : finding.status === "needs_input"
+                            ? "Needs your input"
+                            : "Still open"}
                       </span>
-                      <p><b>Workhorse response</b> {finding.action || "No revision response recorded yet."}</p>
-                      <p><b>Reviewer verification</b> {finding.reason}</p>
+                      <p>
+                        <b>Workhorse response</b>{" "}
+                        {finding.action || "No revision response recorded yet."}
+                      </p>
+                      <p>
+                        <b>Reviewer verification</b> {finding.reason}
+                      </p>
                     </li>
                   ))}
                 </ol>
@@ -160,7 +182,14 @@ export function PlanView({ result, brief, job }) {
                       <div key={round.round}>
                         <h4>Round {round.round}</h4>
                         <p>{round.summary}</p>
-                        <ul>{round.findings.map((finding) => <li key={finding.id}>{finding.id} · {finding.status.replace("_", " ")} · {finding.reason}</li>)}</ul>
+                        <ul>
+                          {round.findings.map((finding) => (
+                            <li key={finding.id}>
+                              {finding.id} · {finding.status.replace("_", " ")}{" "}
+                              · {finding.reason}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     ))}
                   </details>

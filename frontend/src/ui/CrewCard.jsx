@@ -1,4 +1,3 @@
-import React from "react";
 import { Radio, ChevronRight } from "lucide-react";
 import { crew } from "../crew";
 import { CardTitle } from "./Common";

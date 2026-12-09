@@ -22,6 +22,7 @@ export default function SpatialChart({
   selection.current = selected;
   const signature = JSON.stringify(items);
   useEffect(() => {
+    const chartItems = JSON.parse(signature);
     const el = host.current;
     let renderer;
     try {
@@ -42,13 +43,13 @@ export default function SpatialChart({
     scene.add(lamp);
     const group = new THREE.Group();
     scene.add(group);
-    const total = items.reduce(
+    const total = chartItems.reduce(
       (sum, item) => sum + Math.max(0, item.amount),
       0,
     );
     let angle = 0;
     const slices = [];
-    items.forEach((item, i) => {
+    chartItems.forEach((item, i) => {
       if (item.amount <= 0) return;
       const sweep = (item.amount / total) * Math.PI * 2;
       const shape = new THREE.Shape();

@@ -31,8 +31,10 @@ The review loop executes at most four reviews and three Workhorse revisions. Eac
 | --- | --- |
 | frontend/src/auth.js | Email/password registration, login, password reset, sign-out and SDK-managed persistent Auth state |
 | frontend/src/api.js | Attach the current ID token, parse HTTP errors and call guest routes |
+| frontend/src/routes.js | Map paths to explicit pages, access requirements and document titles |
+| frontend/src/hooks/usePolling.js | Poll after each completed request, skip hidden tabs and discard responses after unmount |
 | backend/stageecrew/api.py | Verify Firebase identity, check ownership, validate payloads and expose routes |
-| models.py | Pydantic input and model-output contracts |
+| models.py | Pydantic profile, intake, run, guest import, RSVP and model-output contracts, plus typed finding records |
 | agents.py | Configure each ADK role and validate the returned JSON |
 | jobs.py | Reserve one active run and save its immutable input snapshot |
 | workflow.py | Execute the interview or plan, record handoffs and publish results |

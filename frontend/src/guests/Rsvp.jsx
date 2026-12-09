@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Check, MapPin } from "lucide-react";
 import { api, eventDate } from "../api";
 import { Brand, Notice } from "../ui/Common";
@@ -7,22 +7,25 @@ export default function Rsvp({ id }) {
     [invite, setInvite] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(true);
-  async function load(reply) {
-    setBusy(true);
-    setError("");
-    try {
-      setInvite(
-        await api("/r/" + id, { token, ...(reply ? { reply } : {}) }, true),
-      );
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
+  const load = useCallback(
+    async (reply) => {
+      setBusy(true);
+      setError("");
+      try {
+        setInvite(
+          await api("/r/" + id, { token, ...(reply ? { reply } : {}) }, true),
+        );
+      } catch (e) {
+        setError(e.message);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [id, token],
+  );
   useEffect(() => {
     load();
-  }, [id, token]);
+  }, [load]);
   return (
     <main
       className={

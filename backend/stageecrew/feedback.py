@@ -2,8 +2,12 @@
 
 from copy import deepcopy
 
+from .models import FeedbackFinding, Plan, Review
 
-def reconcile(findings, audit, checks, plan, round_number):
+
+def reconcile(
+    findings: list[FeedbackFinding], audit: Review, checks: list[str], plan: Plan, round_number: int
+) -> list[FeedbackFinding]:
     ledger = deepcopy(findings)
     responses = {row.finding_id: row.action for row in plan.feedback_responses}
     reviews = {row.finding_id: row for row in audit.finding_reviews}

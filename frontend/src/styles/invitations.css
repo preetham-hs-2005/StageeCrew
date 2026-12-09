@@ -1,0 +1,215 @@
+.invitation-page {
+  min-height: 100vh;
+  background: #c5baff;
+  padding: 30px 5vw 60px;
+  position: relative;
+  overflow: hidden;
+}
+.invitation-page > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.invitation-page > header > span {
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+}
+.invitation-layout {
+  max-width: 1200px;
+  margin: 9vh auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.invitation-message h1 {
+  font-size: clamp(4rem, 7vw, 7.5rem);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  margin-top: 25px;
+}
+.invitation-message h1 em {
+  color: #4d32ad;
+}
+.invitation-sculpture {
+  position: relative;
+  height: 150px;
+  margin-top: 35px;
+  perspective: 500px;
+}
+.invitation-sculpture i {
+  position: absolute;
+  left: 20%;
+  width: 160px;
+  height: 130px;
+  border: 22px solid #c8ff72;
+  border-radius: 25px;
+  transform: rotateY(-30deg) rotateX(25deg) rotateZ(-25deg);
+  transition: transform 0.4s;
+}
+.invitation-sculpture i:nth-child(2) {
+  left: 36%;
+  border-color: #8d72de;
+  animation-delay: -3s;
+}
+.invitation-sculpture i:nth-child(3) {
+  left: 48%;
+  border-color: #fff;
+  animation-delay: -7s;
+}
+.invitation-paper {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 12px 18px 0 #51329b25;
+  padding: 26px 30px;
+  transform: rotate(3deg);
+  animation: paper-enter 0.8s ease both;
+  position: relative;
+}
+.paper-stub {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  border-bottom: 1px dashed #c7bbd5;
+  padding-bottom: 22px;
+  margin-bottom: 30px;
+}
+.invitation-paper h2 {
+  font-size: clamp(2.3rem, 3.7vw, 4rem);
+  font-weight: 500;
+  margin: 18px 0 25px;
+  overflow-wrap: anywhere;
+}
+.invitation-paper p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: #75677e;
+  margin: 12px 0;
+}
+.paper-rule {
+  border-top: 1px dashed #c7bbd5;
+  margin: 30px -30px;
+  position: relative;
+}
+.paper-rule:before,
+.paper-rule:after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background: #c5baff;
+  top: -11px;
+  border-radius: 50%;
+  left: -11px;
+}
+.paper-rule:after {
+  left: auto;
+  right: -11px;
+}
+.invitation-paper h3 {
+  font-size: 0.98rem;
+  font-weight: 500;
+}
+.rsvp-options {
+  display: flex;
+  gap: 7px;
+  margin-top: 18px;
+}
+.rsvp-options button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #d9cfdf;
+  padding: 12px 4px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+}
+.rsvp-options .chosen {
+  background: #4235ed;
+  color: white;
+  border-color: #4235ed;
+}
+.invitation-paper .reply-note {
+  font-size: 0.8125rem;
+  margin-top: 18px;
+}
+.paper-barcode {
+  height: 40px;
+  margin: 28px 0 0;
+  width: 160px;
+  background: repeating-linear-gradient(
+    90deg,
+    #272036 0 2px,
+    transparent 2px 5px,
+    #272036 5px 6px,
+    transparent 6px 9px
+  );
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti i {
+  position: absolute;
+  left: calc(var(--i) * 4.3%);
+  top: -20px;
+  width: 8px;
+  height: 15px;
+  background: #c8ff72;
+  animation: confetti-drop 3s ease-in calc(var(--i) * 0.03s) both;
+}
+.confetti i:nth-child(2n) {
+  background: #6f47d1;
+}
+.confetti i:nth-child(3n) {
+  background: white;
+}
+details {
+  margin-top: 18px;
+  font-size: 0.8rem;
+}
+details p {
+  white-space: pre-line;
+}
+summary {
+  cursor: pointer;
+  color: #665185;
+}
+@keyframes copy-enter {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes paper-enter {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(9deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(3deg);
+  }
+}
+@keyframes paper-turn {
+  50% {
+    transform: rotateY(25deg) rotateX(-15deg) rotateZ(15deg);
+  }
+}
+@keyframes confetti-drop {
+  to {
+    transform: translateY(110vh) rotateX(700deg) rotateZ(220deg);
+  }
+}

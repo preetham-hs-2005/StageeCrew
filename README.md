@@ -101,6 +101,10 @@ frontend/src/
   auth.js                    Firebase Auth with persistent sign-in
   api.js                     Authenticated and guest API client
   pages/                     Registration, login, home, events and workspace
+  hooks/                     Non-overlapping polling with late-response cleanup
+  routes.js                  Explicit route definitions and page titles
+  styles/                    Ordered styles for layout, pages and responsive rules
+  test/                      Frontend behavior and authentication-boundary tests
   planning/                  Intake, interview, schedule, budget and review
   guests/                    Organizer guest dashboard and public RSVP page
   ui/                        Shared controls and Three.js scenes
@@ -141,6 +145,9 @@ Use your StageCrew account on the local UI. Add localhost to Firebase Auth’s a
 uv tool run ruff check backend tests scripts
 uv tool run ruff format --check backend tests scripts
 npm --prefix frontend run build
+npm --prefix frontend run lint
+npm --prefix frontend run format:check
+npm --prefix frontend test
 npm --prefix frontend audit --audit-level=high
 ```
 
@@ -153,6 +160,8 @@ The live test creates temporary QA accounts and real Firestore test events, call
 ```
 
 See [the validation record](docs/VALIDATION.md) for the checks actually run and [the submission review](docs/SUBMISSION_REVIEW.md) for coverage of the six evaluation parameters.
+
+CI runs **40 backend tests and 13 frontend tests**, Python lint/format checks, ESLint (including React hook dependencies), Prettier, the production build and npm advisory checks. Tests cover restored authentication, signed-out access, guest RSVP failures, unresolved feedback, polling cleanup, worker leases, stale-job publishing and email retry idempotency. Cloud calls and email sending are mocked in the offline tests.
 
 ## Current boundaries
 

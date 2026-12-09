@@ -6,7 +6,7 @@ Checks were run against the source and the deployed site on **9 December 2026**.
 
 | Check | Recorded result |
 | --- | --- |
-| pytest regression suite | 28 passed |
+| pytest regression suite | 40 passed |
 | Ruff lint | Passed |
 | Ruff format check | Passed |
 | Vite production build | Passed |
@@ -94,4 +94,12 @@ Screenshots were captured from the live custom domain with synthetic example.com
 
 ## Continuous integration
 
-[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs source checks on pushes and pull requests without deployment secrets. It builds the frontend, runs the backend tests, checks Python formatting/lint and checks npm advisories. Live Firebase/Gemini and email tests remain explicit opt-in operations.
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs source checks on pushes and pull requests without deployment secrets. It runs the backend and frontend tests, ESLint and React hook checks, Prettier, Python formatting/lint, the production build and npm advisories. Live Firebase/Gemini and email tests remain explicit opt-in operations.
+
+## Code-quality follow-up
+
+The follow-up passed **40 backend tests and 13 frontend tests** locally. New backend tests exercise typed payload rejection, null RSVP rejection, duplicate worker leases, expired-lease recovery, completed-job protection, stale-job publication, active-run rejection and idempotent provider retries. Transaction callback tests run offline with mocks; they do not claim to simulate Firestore’s multi-client transaction engine.
+
+Frontend tests use Vitest, jsdom and Testing Library. They exercise auth restoration before private requests, removal of private UI after sign-out, public guest access, session errors, saved RSVP state, failed-save recovery, unresolved review findings, hidden-tab polling and discarded responses after unmount. No test calls Firebase, Gemini or Resend.
+
+The route table replaces nested title and page-selection conditionals. A shared polling hook schedules the next request after completion and cancels late results. Typed Pydantic contracts validate run requests, imports and RSVP bodies. Six ordered stylesheets replace the large stylesheet; the production CSS hash remained unchanged, confirming identical compiled styles. ESLint and Prettier are mandatory frontend CI checks. The npm advisory scan again reported zero known advisories after adding the development tools.

@@ -19,7 +19,7 @@ from werkzeug.exceptions import (
 
 from . import delivery, guests
 from .jobs import enqueue, local_dispatch
-from .models import EventBrief, UserProfile
+from .models import EventBrief, GuestImportRequest, RsvpRequest, RunRequest, UserProfile
 from .store import db, event_ref, job_ref
 
 app = Flask(__name__)
@@ -146,18 +146,16 @@ def get_event(event_id):
 @app.post("/api/events/<event_id>/runs")
 def new_run(event_id):
     event = owned(event_id)
-    data = payload()
+    data = RunRequest.model_validate(payload())
     kind = "plan" if event.to_dict().get("questions") else "interview"
-    answers = data.get("answers", event.to_dict().get("answers", []))
-    if not isinstance(answers, list):
-        raise BadRequest("Provide answers as a list.")
+    answers = data.answers if data.answers is not None else event.to_dict().get("answers", [])
     job = enqueue(
         db().transaction(),
         event.reference,
         g.uid,
         kind,
         answers,
-        use_confirmed=data.get("confirmed") is True,
+        use_confirmed=data.confirmed,
     )
     local_dispatch(job)
     return {"id": job}, 202
@@ -167,8 +165,8 @@ def new_run(event_id):
 def guest_list(event_id):
     ref = owned(event_id).reference
     if request.method == "POST":
-        data = payload()
-        emails = guests.recipients(data.get("emails"))
+        data = GuestImportRequest.model_validate(payload())
+        emails = guests.recipients(data.emails)
         if len(emails) > 100:
             raise BadRequest("Import up to 100 addresses per request.")
         guests.prepare(ref, emails)
@@ -186,14 +184,12 @@ def send_invite(event_id, guest_id):
 
 @app.route("/api/r/<event_id>", methods=["POST"])
 def guest_rsvp(event_id):
-    data = payload()
+    data = RsvpRequest.model_validate(payload())
     ref = event_ref(event_id)
-    guest = guests.lookup(ref, data.get("token"))
+    guest = guests.lookup(ref, data.token)
     reply = guest.get("reply")
-    if "reply" in data:
-        reply = data["reply"]
-        if not isinstance(reply, str) or reply not in guests.REPLIES:
-            raise BadRequest("Choose one of the three RSVP options.")
+    if "reply" in data.model_fields_set:
+        reply = data.reply
         guest.reference.update({"reply": reply, "replied_at": firestore.SERVER_TIMESTAMP})
     event = ref.get().to_dict()
     brief = event["brief"]

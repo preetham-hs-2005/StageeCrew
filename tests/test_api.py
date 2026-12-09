@@ -117,3 +117,21 @@ def test_guest_can_only_submit_the_supported_response_values(client, monkeypatch
     response = client.post("/api/r/event", json={"token": "test-token", "reply": "owner"})
     assert response.status_code == 400
     guest.reference.update.assert_not_called()
+
+
+@pytest.mark.parametrize("body", [{"answers": "text"}, {"confirmed": "true"}, {"answers": [123]}])
+def test_typed_run_payloads_reject_ambiguous_types(client, headers, monkeypatch, body):
+    event = Mock()
+    event.to_dict.return_value = {"questions": ["When?"], "answers": ["10:00"]}
+    monkeypatch.setattr(api, "owned", Mock(return_value=event))
+    enqueue = Mock()
+    monkeypatch.setattr(api, "enqueue", enqueue)
+    assert client.post("/api/events/event/runs", json=body, headers=headers).status_code == 400
+    enqueue.assert_not_called()
+
+
+def test_null_rsvp_cannot_clear_an_existing_guest_reply(client, monkeypatch):
+    lookup = Mock()
+    monkeypatch.setattr(api.guests, "lookup", lookup)
+    assert client.post("/api/r/event", json={"token": "valid", "reply": None}).status_code == 400
+    lookup.assert_not_called()

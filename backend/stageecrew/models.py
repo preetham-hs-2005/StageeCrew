@@ -1,9 +1,9 @@
 """Contracts shared by the HTTP API, agents and plan validator."""
 
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NotRequired, TypedDict
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StrictBool, StringConstraints, field_validator
 
 Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=240)]
 Clock = Annotated[str, StringConstraints(pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")]
@@ -21,6 +21,39 @@ class EventBrief(BaseModel):
 
 class UserProfile(BaseModel):
     display_name: str = Field(default="", max_length=120)
+
+
+class RunRequest(BaseModel):
+    answers: list[Annotated[str, StringConstraints(min_length=1, max_length=1200)]] | None = Field(
+        default=None, max_length=5
+    )
+    confirmed: StrictBool = False
+
+
+class GuestImportRequest(BaseModel):
+    emails: str = Field(min_length=1, max_length=26_000)
+
+
+class RsvpRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=128)
+    reply: Literal["Going", "Maybe", "Can't go"] | None = None
+
+    @field_validator("reply")
+    @classmethod
+    def provided_reply_is_not_null(cls, value):
+        if value is None:
+            raise ValueError("Choose one of the three RSVP options.")
+        return value
+
+
+class FeedbackFinding(TypedDict):
+    id: str
+    issue: str
+    status: Literal["resolved", "open", "needs_input"]
+    reason: str
+    action: str
+    raised_round: int
+    reviewed_round: NotRequired[int]
 
 
 class Question(BaseModel):

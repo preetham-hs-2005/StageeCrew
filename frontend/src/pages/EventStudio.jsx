@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { Users, ListMusic } from "lucide-react";
 import { api } from "../api";
 import { navigate } from "../navigation";
@@ -9,6 +9,12 @@ import { RunStatus } from "../planning/RunStatus";
 import { PlanView } from "../planning/PlanView";
 import { Notice } from "../ui/Common";
 import Guests from "../guests/Guests";
+import { usePolling, POLL_INTERVAL } from "../hooks/usePolling";
+
+const eventInterval = (event) =>
+  ["running", "queued"].includes(event.job.status)
+    ? POLL_INTERVAL.active
+    : POLL_INTERVAL.idle;
 export default function EventStudio({ id, guestsOpen }) {
   const [event, setEvent] = useState(null),
     [rows, setRows] = useState([]),
@@ -17,48 +23,31 @@ export default function EventStudio({ id, guestsOpen }) {
     [pollVersion, setPollVersion] = useState(0),
     [selected, setSelected] = useState(null);
   const url = "/events/" + id;
+  const loadEvent = useCallback(() => api(url), [url]);
+  const loadGuests = useCallback(() => api(url + "/guests"), [url]);
+  const receiveGuests = useCallback((value) => setRows(value.guests), []);
+  const receiveError = useCallback((error) => setError(error.message), []);
+  usePolling({
+    load: loadEvent,
+    onData: setEvent,
+    onError: receiveError,
+    interval: eventInterval,
+    restart: pollVersion,
+  });
+  usePolling({
+    load: loadGuests,
+    onData: receiveGuests,
+    onError: receiveError,
+    interval: POLL_INTERVAL.guests,
+    enabled: guestsOpen,
+  });
   const refreshGuests = useCallback(async () => {
     try {
-      const r = await api(url + "/guests");
-      setRows(r.guests);
+      receiveGuests(await loadGuests());
     } catch (e) {
-      setError(e.message);
+      receiveError(e);
     }
-  }, [url]);
-  useEffect(() => {
-    let live = true,
-      timer;
-    async function poll() {
-      if (document.hidden) {
-        timer = setTimeout(poll, 5000);
-        return;
-      }
-      let delay = 2500;
-      try {
-        const e = await api(url);
-        if (!live) return;
-        setEvent(e);
-        delay = ["running", "queued"].includes(e.job.status) ? 1800 : 12000;
-      } catch (e) {
-        if (live) setError(e.message);
-        delay = 12000;
-      }
-      if (live) timer = setTimeout(poll, delay);
-    }
-    poll();
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, [url, pollVersion]);
-  useEffect(() => {
-    if (!guestsOpen) return;
-    refreshGuests();
-    const interval = setInterval(() => {
-      if (!document.hidden) refreshGuests();
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [guestsOpen, refreshGuests]);
+  }, [loadGuests, receiveGuests, receiveError]);
   async function run(answers, confirmed = false) {
     setBusy(true);
     setError("");

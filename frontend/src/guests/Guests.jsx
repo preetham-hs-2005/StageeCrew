@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Copy, Mail, RefreshCw, Send, Ticket, Users } from "lucide-react";
 import { api, eventDate, inviteUrl } from "../api";
 import { CardTitle, Notice, Primary } from "../ui/Common";

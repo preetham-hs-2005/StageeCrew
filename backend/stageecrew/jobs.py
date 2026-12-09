@@ -53,7 +53,7 @@ def enqueue(tx, ref, owner, kind, answers, brief=None, use_confirmed=False):
     usage = db().collection("daily_usage").document(owner + "_" + day)
     count = (usage.get(transaction=tx).to_dict() or {}).get("runs", 0)
     if count >= 50:
-        raise TooManyRequests("This browser has reached its daily planning limit.")
+        raise TooManyRequests("This account has reached its daily planning limit.")
     tx.set(usage, {"runs": count + 1})
     job = job_ref(uuid4().hex)
     pairs = [

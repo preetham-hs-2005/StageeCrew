@@ -288,7 +288,7 @@ export default function ScrollScene({ progress, paused }) {
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [progress]);
   return (
     <div
       className="scroll-scene"

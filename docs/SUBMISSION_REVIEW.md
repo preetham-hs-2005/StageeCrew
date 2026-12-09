@@ -8,6 +8,8 @@ This review maps the six criteria in the submission portal to implemented behavi
 
 Pydantic validates intake and agent output. Direct Python dependencies are pinned and the frontend lockfile is committed. Ruff checks and formatting pass. The production frontend builds successfully. GitHub Actions repeats the backend checks, tests, frontend build and npm advisory check on pushes and pull requests.
 
+The quality follow-up adds explicit route definitions, shared polling lifecycle management, ordered component/page styles, typed run/import/RSVP requests, typed finding records, ESLint hook checks and mandatory Prettier checks. CI also runs 13 frontend behavior tests alongside 40 backend regression tests.
+
 Relevant code includes [the API](../backend/stageecrew/api.py), [contracts](../backend/stageecrew/models.py), [workflow](../backend/stageecrew/workflow.py) and [CI workflow](../.github/workflows/ci.yml).
 
 The review fixed a race in which the job could finish between two independent reads. The API now reads the event and active job in one transaction. The UI also checks that follow-up questions are present before rendering them.
@@ -41,7 +43,7 @@ Only one normal active run is allowed per event. Review allows four passes and t
 
 ## Testing
 
-**28 offline regression tests passed.** These include multi-round feedback, omitted findings staying open, Python checks overriding incorrect model resolution, and explicit organizer-input requirements. The live custom-domain smoke test also passed registration/sign-in, fresh-session Firestore persistence, all three roles, budget reconciliation, duplicate guest import, changed RSVP, account isolation, invalid token rejection and confirmed-headcount replanning.
+**40 offline regression tests passed.** These include multi-round feedback, omitted findings staying open, Python checks overriding incorrect model resolution, and explicit organizer-input requirements. The live custom-domain smoke test also passed registration/sign-in, fresh-session Firestore persistence, all three roles, budget reconciliation, duplicate guest import, changed RSVP, account isolation, invalid token rejection and confirmed-headcount replanning.
 
 The browser flow separately exercised registration, incorrect-password feedback, the same saved event, all plan tabs, invitation preparation, mobile RSVP and live host totals. Persistent-session verification is recorded separately in the validation record. A test invitation was accepted by Resend from invites@stagecrew.tech with the custom-domain configuration.
 

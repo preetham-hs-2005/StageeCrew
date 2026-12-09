@@ -1,4 +1,3 @@
-import React from "react";
 import { CircleHelp, ClipboardList, Sparkles } from "lucide-react";
 import { CardTitle, Primary } from "../ui/Common";
 export function BriefForm({ onSubmit, busy }) {

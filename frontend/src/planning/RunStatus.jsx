@@ -1,4 +1,3 @@
-import React from "react";
 import { Layers3, LoaderCircle } from "lucide-react";
 import { CardTitle, Primary } from "../ui/Common";
 export function RunStatus({ job, onRetry, busy }) {
