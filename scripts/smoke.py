@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 
 def check(condition, message):
@@ -21,6 +23,17 @@ class Browser:
     def __init__(self, url, key):
         self.api = url.rstrip("/") + "/api"
         self.session = requests.Session()
+        self.session.mount(
+            "https://",
+            HTTPAdapter(
+                max_retries=Retry(
+                    total=3,
+                    backoff_factor=0.5,
+                    allowed_methods={"GET"},
+                    status_forcelist=(502, 503, 504),
+                )
+            ),
+        )
         account = requests.post(
             "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
             params={"key": key},
